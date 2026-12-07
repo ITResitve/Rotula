@@ -44,6 +44,9 @@
           <item displayName="$(string.Language_FrCa)">
             <value><string>fr-CA</string></value>
           </item>
+          <item displayName="$(string.Language_Sl)">
+            <value><string>sl</string></value>
+          </item>
         </enum>
       </elements>
     </policy>

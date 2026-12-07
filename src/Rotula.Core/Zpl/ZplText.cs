@@ -70,6 +70,39 @@ public static class ZplText
         }
         return new ZplEscapedText(sb.ToString(), needsHex, (IReadOnlyList<string>?)unmappable ?? Array.Empty<string>());
     }
+
+    // The placeholders a template keeps: the same token VariableResolver understands, so what stays in the file is what it reads back.
+    private static readonly Regex PlaceholderToken = new(@"\{\{\s*#?[A-Za-z_][A-Za-z0-9_]*\s*\}\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// Escapes a template's text like <see cref="Escape"/>, but leaves every <c>{{name}}</c> placeholder exactly as written. Why: the underscore of a
+    /// placeholder name would otherwise be hex-escaped (<c>SIF_ARTIKEL</c> becomes <c>SIF_5FARTIKEL</c>), so the system that fills the template in
+    /// would not find the name it looks for. The fixed text around the placeholders is escaped as usual, so an accent in a label caption still goes out
+    /// as <c>_XX</c> with the <c>^FH</c> marker.
+    /// </summary>
+    public static ZplEscapedText EscapeTemplate(string text, ZplEncoding encoding, bool allowLineBreaks)
+    {
+        if (text.IndexOf("{{", StringComparison.Ordinal) < 0) return Escape(text, encoding, allowLineBreaks);
+
+        var sb = new StringBuilder(text.Length + 8);
+        var unmappable = new List<string>();
+        bool needsHex = false;
+        int pos = 0;
+        foreach (Match m in PlaceholderToken.Matches(text))
+        {
+            var before = Escape(text[pos..m.Index], encoding, allowLineBreaks);
+            sb.Append(before.Text);
+            needsHex |= before.NeedsHexEscape;
+            unmappable.AddRange(before.Unmappable);
+            sb.Append(m.Value);
+            pos = m.Index + m.Length;
+        }
+        var tail = Escape(text[pos..], encoding, allowLineBreaks);
+        sb.Append(tail.Text);
+        needsHex |= tail.NeedsHexEscape;
+        unmappable.AddRange(tail.Unmappable);
+        return new ZplEscapedText(sb.ToString(), needsHex, unmappable);
+    }
 }
 
 /// <summary>Substitutes <c>{{name}}</c> placeholders with merge data or sample values. A leading <c>#</c> (for example <c>{{#Counter}}</c>) marks a virtual serial-number column.</summary>

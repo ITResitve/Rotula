@@ -92,6 +92,12 @@ public sealed partial class ZplSourceViewModel : ObservableObject
     /// <summary>The notices of the last re-import, for callers that want the structured form.</summary>
     public IReadOnlyList<ZplImportWarning> LastWarnings { get; private set; } = Array.Empty<ZplImportWarning>();
 
+    /// <summary>
+    /// Keep <c>{{name}}</c> placeholders as variables when the typed text is re-imported (the "ZPL template variables" setting). The owner keeps
+    /// this in step with the setting; when it changes, the text is regenerated for the new mode.
+    /// </summary>
+    public bool TemplateVariables { get; set; }
+
     /// <summary>What the last re-import carried over from the previous design, or null before any re-import.</summary>
     public CarryOverReport? LastCarryOver { get; private set; }
 
@@ -180,7 +186,7 @@ public sealed partial class ZplSourceViewModel : ObservableObject
         }
 
         var current = _session.Document;
-        var result = ZplParser.Parse(text, new ZplParseOptions { Dpi = current.Dpi });
+        var result = ZplParser.Parse(text, new ZplParseOptions { Dpi = current.Dpi, TemplateVariables = TemplateVariables });
         LastWarnings = result.Warnings;
         var parsed = result.Document;
         LastCarryOver = DesignCarryOver.Apply(current, parsed, _previewData());

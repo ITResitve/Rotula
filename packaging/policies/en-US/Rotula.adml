@@ -21,6 +21,7 @@ Registry value: Language (text: auto, en, es, pt-BR or fr-CA).</string>
       <string id="Language_En">English</string>
       <string id="Language_Es">Spanish</string>
       <string id="Language_PtBr">Portuguese (Brazil)</string>
+      <string id="Language_Sl">Slovenian</string>
       <string id="Language_FrCa">French (Canada)</string>
 
       <string id="UpdateCheck">Check for updates</string>

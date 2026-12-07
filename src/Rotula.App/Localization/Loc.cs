@@ -7,7 +7,7 @@ namespace Rotula.App.Localization;
 
 /// <summary>
 /// The application's translator. Every piece of UI text comes from one of the Resources/Strings.&lt;language&gt;.resx files
-/// (en, es, pt-BR, fr-CA) through this class. XAML binds to the indexer (<c>{loc:T Key}</c>), so switching the language updates the open windows at once
+/// (en, es, pt-BR, fr-CA, sl) through this class. XAML binds to the indexer (<c>{loc:T Key}</c>), so switching the language updates the open windows at once
 /// (the "live" option, see docs/decisions.md).
 /// </summary>
 public sealed class Loc : INotifyPropertyChanged
@@ -17,7 +17,7 @@ public sealed class Loc : INotifyPropertyChanged
     /// Resources/Strings.&lt;name&gt;.resx file. Full names, not two-letter codes: the Portuguese is Brazilian and the French is
     /// Canadian, and their number and date formats follow those regions.
     /// </summary>
-    public static readonly string[] SupportedLanguages = { "en", "es", "pt-BR", "fr-CA" };
+    public static readonly string[] SupportedLanguages = { "en", "es", "pt-BR", "fr-CA", "sl" };
 
     private readonly ResourceManager _resources = new("Rotula.App.Resources.Strings", typeof(Loc).Assembly);
     private CultureInfo _culture = CultureInfo.GetCultureInfo("en");
@@ -86,6 +86,7 @@ public sealed class Loc : INotifyPropertyChanged
             "es" => "es",
             "pt" => "pt-BR",
             "fr" => "fr-CA",
+            "sl" => "sl",
             _ => "en",
         };
     }

@@ -16,10 +16,29 @@ public sealed class WpfFileDialogService : IFileDialogService
     private static string Filter(string nameKey, string pattern) => $"{Loc.Get(nameKey)} ({pattern})|{pattern}|{Loc.Get("Filter.AllFiles")} (*.*)|*.*";
 
     /// <inheritdoc />
-    public string? PickOpenLabel() => Open(Loc.Get("Menu.Open"), Filter("Filter.Rotula", "*.rotula"));
+    public string? PickOpenLabel() => Open(Loc.Get("Menu.Open"),
+        $"{Loc.Get("Filter.Rotula")} (*.rotula)|*.rotula|{Loc.Get("Filter.Zpl")} (*.zpl;*.txt)|*.zpl;*.txt|{Loc.Get("Filter.AllFiles")} (*.*)|*.*");
 
     /// <inheritdoc />
-    public string? PickSaveLabel(string suggestedFileName) => Save(Loc.Get("Menu.SaveAs"), Filter("Filter.Rotula", "*.rotula"), suggestedFileName, ".rotula");
+    public string? PickSaveLabel(string suggestedFileName)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Loc.Get("Menu.SaveAs"),
+            // The chosen filter decides the format: .rotula keeps the editable design, .zpl writes the label as printer commands.
+            Filter = $"{Loc.Get("Filter.Rotula")} (*.rotula)|*.rotula|{Loc.Get("Filter.Zpl")} (*.zpl)|*.zpl",
+            FileName = suggestedFileName,
+            DefaultExt = ".rotula",
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+        if (dialog.ShowDialog(Application.Current?.MainWindow) != true) return null;
+        string path = dialog.FileName;
+        // "ZPL file" chosen and a name typed without an extension: the dialog appends its default .rotula, so put .zpl instead.
+        if (dialog.FilterIndex == 2 && Path.GetExtension(path).Equals(".rotula", StringComparison.OrdinalIgnoreCase))
+            path = Path.ChangeExtension(path, ".zpl");
+        return path;
+    }
 
     /// <inheritdoc />
     public string? PickExportFile(ExportKind kind, string suggestedFileName) => kind switch
@@ -216,6 +235,14 @@ public sealed class WpfToolDialogService : IToolDialogService
         var window = new Gs1BuilderWindow(viewModel) { Owner = Application.Current?.MainWindow };
         window.ShowDialog();
         return viewModel.Applied;
+    }
+
+    /// <inheritdoc />
+    public bool ShowVariableDefaults(Rotula.App.ViewModels.VariableDefaultsViewModel viewModel)
+    {
+        var window = new VariableDefaultsWindow(viewModel) { Owner = Application.Current?.MainWindow };
+        window.ShowDialog();
+        return viewModel.Accepted;
     }
 
     /// <inheritdoc />

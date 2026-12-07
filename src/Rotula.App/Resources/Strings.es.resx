@@ -7110,4 +7110,67 @@ Hash que debe agregar a apiKeyHashes en el archivo de configuración: {1}</value
   <data name="Print.Error.InvalidLabel.Partial" xml:space="preserve">
     <value>Una etiqueta con errores detuvo el trabajo, así que el resto no se envió. Etiquetas ya enviadas a la impresora antes de ella: {0}. Compruebe qué etiquetas salieron, corrija los problemas indicados y luego imprima solo las que faltan.</value>
   </data>
+  <data name="Menu.ZplTemplateVariables" xml:space="preserve">
+    <value>Conservar {{variables}} en los archivos ZPL</value>
+  </data>
+  <data name="Menu.ZplTemplateVariables.Tip" xml:space="preserve">
+    <value>El ZPL no puede expresar una variable. Con esta opción activada, cada {{name}} de un archivo .zpl abierto se convierte en una variable que el cuadro de impresión pregunta, y Guardar o Exportar escribe de nuevo los marcadores en lugar de los valores, de modo que el archivo sigue siendo una plantilla. Desactivada, los archivos ZPL llevan solo valores.</value>
+  </data>
+  <data name="Zpl.TemplateVariables" xml:space="preserve">
+    <value>Variables {{ }}</value>
+  </data>
+  <data name="Zpl.TemplateVariables.Tip" xml:space="preserve">
+    <value>Mostrar y conservar los marcadores {{name}}: el código sigue siendo una plantilla y el cuadro de impresión pregunta los valores.</value>
+  </data>
+  <data name="Undo.ZplTemplateVariables" xml:space="preserve">
+    <value>variables de plantilla ZPL</value>
+  </data>
+  <data name="Import.TemplateVariables" xml:space="preserve">
+    <value>Se conservaron {0} variable(s) de la plantilla. El cuadro de impresión las pregunta; los nombres son: {1}</value>
+  </data>
+  <data name="Dialog.OpenNotes" xml:space="preserve">
+    <value>Notas sobre el archivo abierto</value>
+  </data>
+  <data name="Import.TemplateDefaults" xml:space="preserve">
+    <value>El archivo también trae {0} valor(es) predeterminado(s), así que la etiqueta ya muestra un ejemplo; el cuadro de impresión los ofrece para editarlos.</value>
+  </data>
+  <data name="Prop.VariableDefaults" xml:space="preserve">
+    <value>Valores predeterminados...</value>
+  </data>
+  <data name="VarDefaults.Title" xml:space="preserve">
+    <value>Valores predeterminados</value>
+  </data>
+  <data name="VarDefaults.Intro" xml:space="preserve">
+    <value>El valor que usa una variable cuando los datos no traen ninguno. Rellena la etiqueta en pantalla y el cuadro de impresión lo ofrece al operador.</value>
+  </data>
+  <data name="VarDefaults.Value.Hint" xml:space="preserve">
+    <value>Valor predeterminado de {0}</value>
+  </data>
+  <data name="VarDefaults.Footer" xml:space="preserve">
+    <value>Una plantilla también puede traer sus valores predeterminados en el archivo, como comentario {{name=value}}.</value>
+  </data>
+  <data name="Undo.VariableDefaults" xml:space="preserve">
+    <value>valores predeterminados</value>
+  </data>
+  <data name="Status.VariableDefaults" xml:space="preserve">
+    <value>Valores predeterminados guardados.</value>
+  </data>
+  <data name="Enum.VariableKind.Text" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="Enum.VariableKind.Date" xml:space="preserve">
+    <value>Fecha</value>
+  </data>
+  <data name="Enum.VariableKind.Counter" xml:space="preserve">
+    <value>Contador</value>
+  </data>
+  <data name="Enum.VariableKind.Prompt" xml:space="preserve">
+    <value>Pregunta</value>
+  </data>
+  <data name="Enum.VariableKind.Computed" xml:space="preserve">
+    <value>Calculado</value>
+  </data>
+  <data name="Panel.ElementDefaults" xml:space="preserve">
+    <value>Valores predeterminados</value>
+  </data>
 </root>

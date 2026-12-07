@@ -80,6 +80,18 @@ public static class ZplGenerator
         GenerateCore(doc, data, null, null, rasterizer);
 
     /// <summary>
+    /// Writes the label with its <c>{{name}}</c> placeholders kept where they are, so the text can be saved as a template for another system
+    /// (an ERP, a print station) that fills them in. Nothing else changes: the label setup, shapes and fixed text are written as usual, and a
+    /// barcode or text without a placeholder is written with its own content. Data-dependent checks of a barcode that still holds a placeholder are
+    /// skipped, because its value is not known here. Use <see cref="Variables.TemplateVariables.Declare"/> to give the placeholders a variable to
+    /// print with.
+    /// </summary>
+    /// <param name="doc">The label.</param><param name="data">Values for conditions and anchored layout; placeholders are not replaced.</param>
+    /// <param name="rasterizer">Draws the text of Windows fonts (see <see cref="Generate"/>).</param>
+    public static ZplGenerationResult GenerateTemplate(LabelDocument doc, IReadOnlyDictionary<string, string>? data = null, ITextRasterizer? rasterizer = null) =>
+        GenerateCore(doc, data, null, null, rasterizer, keepPlaceholders: true);
+
+    /// <summary>
     /// Generates ZPL after resolving every variable of the label (dates, counters, prompts, computed values) from <paramref name="context"/>. The
     /// clock, the data record, the operator's answers and the counter positions all come from the context, so the same label and context always give
     /// the same bytes. Date variables whose source is the printer clock become clock codes (<c>^FC</c>, with <c>^SO</c> for offsets) in text fields.
@@ -254,7 +266,7 @@ public static class ZplGenerator
         return null;
     }
 
-    private static ZplGenerationResult GenerateCore(LabelDocument doc, IReadOnlyDictionary<string, string>? data, VariableResolution? resolution, int? quantity, ITextRasterizer? rasterizer, FormatPlan? format = null)
+    private static ZplGenerationResult GenerateCore(LabelDocument doc, IReadOnlyDictionary<string, string>? data, VariableResolution? resolution, int? quantity, ITextRasterizer? rasterizer, FormatPlan? format = null, bool keepPlaceholders = false)
     {
         ArgumentNullException.ThrowIfNull(doc);
         var issues = new List<ValidationIssue>();
@@ -318,7 +330,7 @@ public static class ZplGenerator
             if (layout is not null && layout.IsOnCycle(element)) continue;
             var at = layout?.OriginOf(element) ?? (element.X, element.Y);
             int before = issues.Count;
-            string? field = EmitElement(doc, element, at, data, resolution, issues, rasterizer, format);
+            string? field = EmitElement(doc, element, at, data, resolution, issues, rasterizer, format, keepPlaceholders);
             bool failed = issues.Skip(before).Any(i => i.Severity == ValidationSeverity.Error);
             if (field is not null && !failed) Line(field);
         }
@@ -387,12 +399,12 @@ public static class ZplGenerator
 
     // ---- element emission ------------------------------------------------------------------
 
-    private static string? EmitElement(LabelDocument doc, LabelElement e, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, VariableResolution? resolution, List<ValidationIssue> issues, ITextRasterizer? rasterizer, FormatPlan? format)
+    private static string? EmitElement(LabelDocument doc, LabelElement e, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, VariableResolution? resolution, List<ValidationIssue> issues, ITextRasterizer? rasterizer, FormatPlan? format, bool keepPlaceholders)
     {
         switch (e)
         {
-            case TextElement t: return EmitText(doc, t, at, data, resolution, issues, rasterizer, format);
-            case BarcodeElement b: return EmitBarcode(doc, b, at, data, issues, format);
+            case TextElement t: return EmitText(doc, t, at, data, resolution, issues, rasterizer, format, keepPlaceholders);
+            case BarcodeElement b: return EmitBarcode(doc, b, at, data, issues, format, keepPlaceholders);
             case BoxElement box: return EmitBox(doc, box, at, issues);
             case LineElement line: return EmitLine(doc, line, at, issues);
             case CircleElement c: return EmitCircle(doc, c, at, issues);
@@ -434,7 +446,7 @@ public static class ZplGenerator
 
     private static string YN(bool v) => v ? "Y" : "N";
 
-    private static string? EmitText(LabelDocument doc, TextElement t, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, VariableResolution? resolution, List<ValidationIssue> issues, ITextRasterizer? rasterizer, FormatPlan? format = null)
+    private static string? EmitText(LabelDocument doc, TextElement t, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, VariableResolution? resolution, List<ValidationIssue> issues, ITextRasterizer? rasterizer, FormatPlan? format = null, bool keepPlaceholders = false)
     {
         // A Windows font cannot exist on the printer: the text is drawn to a picture and the label carries the picture.
         if (t.Font is { IsWindows: true } windowsFont)
@@ -447,12 +459,19 @@ public static class ZplGenerator
 
         CheckPosition(t, at, doc, 0, 0, issues);
         var formatField = FormatFieldFor(format, t, issues);
-        string resolved = ResolveTextWithClock(doc, t, data, resolution, issues, out FieldClockOptions? autoClock);
+        // A template keeps {{name}} as written: the value is filled in by whoever prints the file, not here. The clock codes of date variables
+        // are therefore not written either, so a template never carries the designer's computer time.
+        FieldClockOptions? autoClock = null;
+        // A numbered field (^FN) is the printer's own fill-in slot: its data came with the file, so a template keeps that data instead of turning
+        // it into a placeholder of its own.
+        string resolved = keepPlaceholders && t.FieldNumber is null ? t.GetTemplate() : ResolveTextWithClock(doc, t, data, resolution, issues, out autoClock);
         var sb = new StringBuilder(Origin(t, at));
 
         // Text fit: decided here, for this record's own text, so every label of a data merge gets the size its content needs. The printer only
-        // ever sees the computed ^A / ^FB values; the fit mode itself is Rotula metadata.
-        var fitted = TextFitResolver.Resolve(doc, t, resolved, rasterizer);
+        // ever sees the computed ^A / ^FB values; the fit mode itself is Rotula metadata. A template still holding a placeholder has no text to
+        // fit yet (the value is decided later), so it keeps the size the design gives it instead of fitting the braces.
+        bool unresolvedText = keepPlaceholders && resolved.Contains("{{", StringComparison.Ordinal);
+        var fitted = unresolvedText ? null : TextFitResolver.Resolve(doc, t, resolved, rasterizer);
 
         if (t.Direction != FieldDirection.Horizontal || t.InterCharacterGap != 0)
         {
@@ -503,11 +522,12 @@ public static class ZplGenerator
         // A fitted text was already measured at its final size; "ignore" silences the warning for blocks where cut-off text is intended.
         if ((t.Block is not null || t.TextBox is not null) && t.Block?.Fit is not { IgnoreOverflowWarning: true })
         {
-            var fit = fitted?.Overflow ?? TextFitEstimator.Estimate(t, resolved, doc.DefaultFont);
+            // A text whose value is still a placeholder cannot overflow yet: judging the braces would warn about the wrong text.
+            var fit = unresolvedText ? TextOverflow.None : fitted?.Overflow ?? TextFitEstimator.Estimate(t, resolved, doc.DefaultFont);
             if (fit != TextOverflow.None) issues.Add(new ValidationIssue(ValidationSeverity.Warning, "Text.Overflow.Estimated", t.Id));
         }
 
-        AppendDataField(sb, doc, t, resolved, allowLineBreaks: t.Block is not null, textBox: t.TextBox is not null, fdPrefix: string.Empty, issues, autoClock, formatField);
+        AppendDataField(sb, doc, t, resolved, allowLineBreaks: t.Block is not null, textBox: t.TextBox is not null, fdPrefix: string.Empty, issues, autoClock, formatField, keepPlaceholders);
         return sb.ToString();
     }
 
@@ -516,7 +536,7 @@ public static class ZplGenerator
     /// number) and finally <c>^FS</c>. Shared by text and barcodes so both support the same options. In a stored format
     /// (<paramref name="formatField"/> set) the field is numbered and written without data, for the recall to fill in.
     /// </summary>
-    private static void AppendDataField(StringBuilder sb, LabelDocument doc, FieldDataElement e, string text, bool allowLineBreaks, bool textBox, string fdPrefix, List<ValidationIssue> issues, FieldClockOptions? derivedClock = null, (int Number, string Name)? formatField = null)
+    private static void AppendDataField(StringBuilder sb, LabelDocument doc, FieldDataElement e, string text, bool allowLineBreaks, bool textBox, string fdPrefix, List<ValidationIssue> issues, FieldClockOptions? derivedClock = null, (int Number, string Name)? formatField = null, bool keepPlaceholders = false)
     {
         if (formatField is { } numbered)
         {
@@ -553,7 +573,7 @@ public static class ZplGenerator
         string fd = string.Empty;
         if (body is null)
         {
-            var esc = ZplText.Escape(text, doc.Encoding, allowLineBreaks);
+            var esc = keepPlaceholders ? ZplText.EscapeTemplate(text, doc.Encoding, allowLineBreaks) : ZplText.Escape(text, doc.Encoding, allowLineBreaks);
             if (e is TextElement) foreach (var ch in esc.Unmappable)
                 issues.Add(new ValidationIssue(ValidationSeverity.Warning, "Text.UnmappableChar", e.Id, ch));
             string escaped = esc.Text;
@@ -660,21 +680,24 @@ public static class ZplGenerator
         });
     }
 
-    private static string? EmitBarcode(LabelDocument doc, BarcodeElement b, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, List<ValidationIssue> issues, FormatPlan? format = null)
+    private static string? EmitBarcode(LabelDocument doc, BarcodeElement b, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, List<ValidationIssue> issues, FormatPlan? format = null, bool keepPlaceholders = false)
     {
         // A QR Code made by the content builder is built from its structured definition per record, so escaping is applied to the values
         // after substitution; Data (the template) is only used when there is no definition.
-        string resolved = Barcodes.QrContent.QrContentBuilder.ResolveForElement(b, data, doc.Variables, issues)
-            ?? VariableResolver.Resolve(b.Data, data, doc.Variables, b.Id, issues);
+        string resolved = keepPlaceholders && b.FieldNumber is null ? b.Data
+            : Barcodes.QrContent.QrContentBuilder.ResolveForElement(b, data, doc.Variables, issues)
+                ?? VariableResolver.Resolve(b.Data, data, doc.Variables, b.Id, issues);
+        // In a template a barcode that still holds {{name}} has no value to check here: its content is decided by whoever fills the placeholder.
+        bool unresolved = keepPlaceholders && b.FieldNumber is null && VariableResolver.FindVariables(resolved).Count > 0;
         var formatField = FormatFieldFor(format, b, issues);
         // A numbered field of a stored format carries no data, so its sample value (often empty) is not what the printer will encode.
-        IReadOnlyList<ValidationIssue> found = formatField is null ? BarcodeValidator.Validate(b, resolved) : Array.Empty<ValidationIssue>();
+        IReadOnlyList<ValidationIssue> found = formatField is null && !unresolved ? BarcodeValidator.Validate(b, resolved) : Array.Empty<ValidationIssue>();
         issues.AddRange(found);
         CheckPosition(b, at, doc, 0, 0, issues);
         if (found.Any(i => i.Severity == ValidationSeverity.Error)) return null;
         // Size advice (module too small for the printer, symbol plus quiet zone wider than the label). Only for data that is valid, so
         // the symbol width is computed from something the printer can actually encode.
-        issues.AddRange(BarcodeSizing.Check(b, resolved, doc));
+        if (!unresolved) issues.AddRange(BarcodeSizing.Check(b, resolved, doc));
 
         string payload = BarcodeValidator.NormalizeForPrinter(b, resolved);
         var sb = new StringBuilder(Origin(b, at));
@@ -696,7 +719,7 @@ public static class ZplGenerator
             format!.Fields.RemoveAll(f => f.ElementId == b.Id);
             formatField = null;
         }
-        AppendDataField(sb, doc, b, payload, allowLineBreaks: false, textBox: false, fdPrefix, issues, null, formatField);
+        AppendDataField(sb, doc, b, payload, allowLineBreaks: false, textBox: false, fdPrefix, issues, null, formatField, keepPlaceholders);
         return sb.ToString();
     }
 

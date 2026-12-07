@@ -157,6 +157,10 @@ internal sealed partial class ZplImporter
 
         AssignStoredGraphics();
         var documents = _docs.Select(d => d.Doc).ToList();
+        // Template import: a {{name}} the file carries becomes a variable the operator is asked for, instead of plain text that the generator
+        // would empty. The placeholders themselves stay in the element text, so GenerateTemplate can write them back to a .zpl file.
+        if (_options.TemplateVariables)
+            foreach (var doc in documents) Variables.TemplateVariables.Declare(doc);
         var patterns = BarPatternRecognizer.Detect(documents[0]);
         foreach (var pattern in patterns)
             Warn("Import.BarPattern.Detected", _docs[0].Positions.GetValueOrDefault(pattern.Bars[0].Id, -1), null, pattern.Bars[0].Id,

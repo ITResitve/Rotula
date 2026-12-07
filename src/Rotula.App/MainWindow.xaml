@@ -209,6 +209,7 @@
           <MenuItem Header="{loc:T Menu.UnitDots}" Command="{Binding SetUnitCommand}" CommandParameter="{x:Static model:LengthUnit.Dots}" IsChecked="{Binding IsUnitDots, Mode=OneWay}" />
         </MenuItem>
         <MenuItem Header="{loc:T Menu.ShowZpl}" IsCheckable="True" IsChecked="{Binding ZplPanelVisible, Mode=TwoWay}" />
+        <MenuItem Header="{loc:T Menu.ZplTemplateVariables}" IsCheckable="True" IsChecked="{Binding UseZplTemplateVariables, Mode=TwoWay}" ToolTip="{loc:T Menu.ZplTemplateVariables.Tip}" />
         <MenuItem Header="{loc:T Menu.Grid}" IsCheckable="True" IsChecked="{Binding GridVisible, Mode=TwoWay}" />
         <MenuItem Header="{loc:T Menu.SnapGrid}" IsCheckable="True" IsChecked="{Binding SnapToGrid, Mode=TwoWay}" />
         <MenuItem Header="{loc:T Menu.SnapGuides}" IsCheckable="True" IsChecked="{Binding SnapToGuides, Mode=TwoWay}" />
@@ -219,6 +220,7 @@
           <MenuItem Header="Espa&#241;ol" Command="{Binding SetLanguageCommand}" CommandParameter="es" IsChecked="{Binding IsLanguageEs, Mode=OneWay}" />
           <MenuItem Header="Portugu&#234;s (Brasil)" Command="{Binding SetLanguageCommand}" CommandParameter="pt-BR" IsChecked="{Binding IsLanguagePtBr, Mode=OneWay}" />
           <MenuItem Header="Fran&#231;ais (Canada)" Command="{Binding SetLanguageCommand}" CommandParameter="fr-CA" IsChecked="{Binding IsLanguageFrCa, Mode=OneWay}" />
+          <MenuItem Header="Sloven&#353;&#269;ina" Command="{Binding SetLanguageCommand}" CommandParameter="sl" IsChecked="{Binding IsLanguageSl, Mode=OneWay}" />
           <!-- A Group Policy / Intune setting fixes the language: the entries above are disabled and this note says why. -->
           <Separator Visibility="{Binding IsLanguageManaged, Converter={StaticResource B2V}}" />
           <MenuItem Header="{loc:T Policy.Managed}" IsEnabled="False" Visibility="{Binding IsLanguageManaged, Converter={StaticResource B2V}}" />
@@ -699,6 +701,9 @@
                   </TextBlock.Style>
                 </TextBlock>
               </Border>
+              <!-- Template mode right where the placeholders are visible: keeps {{name}} in the code and in the saved .zpl file. -->
+              <CheckBox Content="{loc:T Zpl.TemplateVariables}" IsChecked="{Binding UseZplTemplateVariables, Mode=TwoWay}" Margin="14,0,0,0" VerticalAlignment="Center"
+                        FontSize="11.5" Foreground="{StaticResource CodeMutedBrush}" ToolTip="{loc:T Zpl.TemplateVariables.Tip}" />
             </StackPanel>
           </DockPanel>
           <!-- Under the editor: what the command under the caret means, then what the last re-import did. Both show their full text as a tooltip. -->

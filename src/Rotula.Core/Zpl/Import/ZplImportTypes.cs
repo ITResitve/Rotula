@@ -13,6 +13,14 @@ public sealed class ZplParseOptions
     /// </summary>
     public PrinterDpi Dpi { get; set; } = PrinterDpi.Dpi203;
 
+    /// <summary>
+    /// Keep <c>{{name}}</c> placeholders as variables. ZPL cannot express a placeholder, so an ordinary import leaves it as plain text; with this
+    /// option every name no variable declares becomes a prompt variable (see <c>Rotula.Core.Variables.TemplateVariables</c>), which the Print
+    /// dialog asks for. The design prints with the values and <c>ZplGenerator.GenerateTemplate</c> writes the placeholders back when the label is
+    /// saved as a .zpl file.
+    /// </summary>
+    public bool TemplateVariables { get; set; }
+
     /// <summary>Default for <see cref="MaxDecodedBytes"/>: 128 MiB.</summary>
     public const long DefaultMaxDecodedBytes = 128L * 1024 * 1024;
 

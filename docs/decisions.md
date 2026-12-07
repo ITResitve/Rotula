@@ -9,9 +9,9 @@ All XAML text is bound to the indexer of `Loc` (`{loc:T Key}`), which raises `It
 translated text (property panel rows, toolbox, layers, status text) rebuild on `Loc.LanguageChanged`. The default follows the
 Windows display language: any Spanish is `es`, any Portuguese `pt-BR`, any French `fr-CA`, everything else English. The choice
 is stored in `%AppData%\Rotula\settings.json` as `auto` or the culture name; settings saved as `en` or `es` keep working unchanged.
-Only `Strings.en.resx`, `Strings.es.resx`, `Strings.pt-BR.resx` and `Strings.fr-CA.resx` exist (satellite assemblies, no neutral
+Only `Strings.en.resx`, `Strings.es.resx`, `Strings.pt-BR.resx`, `Strings.fr-CA.resx` and `Strings.sl.resx` exist (satellite assemblies, no neutral
 resources), so `Loc` always asks for one of `Loc.SupportedLanguages` by its full culture name and falls back to English per key.
-Numbers and dates in UI text are formatted with that culture (decimal comma in es, pt-BR and fr-CA).
+Numbers and dates in UI text are formatted with that culture (decimal comma in es, pt-BR, fr-CA and sl).
 `NeutralResourcesLanguage(..., Satellite)` must NOT be used: it also redirects WPF's own XAML lookup and the application fails
 to start.
 - **One variant per language**: Brazilian Portuguese and Canadian French are the ones shipped; a Portugal or France desktop gets

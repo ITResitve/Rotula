@@ -186,6 +186,28 @@
     </DataTemplate>
 
     <!-- Text formatting: font, size, bold / italic / underline, alignment and the warnings that go with them (see TextFormatPanel). -->
+    <!-- The default values of the placeholders in the content above: one box per name, stored as the user types. Hidden when there are none. -->
+    <DataTemplate DataType="{x:Type vm:ElementDefaultsRow}">
+      <StackPanel Margin="0,0,0,12" Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding Hint}">
+        <Border Height="1" Background="{StaticResource BorderBrushLight}" Margin="0,2,0,10" />
+        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+        <ItemsControl ItemsSource="{Binding Items}" IsTabStop="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,0,0,10" ToolTip="{Binding Hint}">
+                <DockPanel Margin="0,0,0,3">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" Foreground="{StaticResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" MaxLength="255" IsUndoEnabled="False"
+                         AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Hint}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:TextFormatRow}">
       <views:TextFormatPanel DataContext="{Binding Format}" Margin="0,0,0,14" />
     </DataTemplate>

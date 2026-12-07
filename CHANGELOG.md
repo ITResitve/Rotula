@@ -5,6 +5,10 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- **ZPL files as templates.** **File > Open** and **Save as** handle `.zpl` files, and Save writes a `.zpl` label back as `.zpl`. With the new setting **View > Keep {{variables}} in ZPL files** a placeholder in an opened file becomes a variable the Print dialog asks for, the ZPL panel shows the placeholders, and Save or Export writes them back exactly (never `_5F`-escaped), so the file stays a template. Default values can be written as `{{name=value}}` lines (usually `^FX` comments) or entered in the new **Default values** dialog of the label properties, and fill the label on screen until real data arrives.
+- **Slovenian**: the whole interface is now also available in Slovenian (View > Language > Slovenščina; the Language policy accepts `sl`, and the print engine and REST server speak it too).
+
 ## [0.4.0] - 2026-11-10
 
 ### Added

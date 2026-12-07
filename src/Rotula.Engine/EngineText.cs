@@ -14,7 +14,7 @@ namespace Rotula.Engine;
 public sealed class EngineText
 {
     /// <summary>The languages the engine speaks, in the canonical spelling of the app (English first).</summary>
-    public static readonly IReadOnlyList<string> Languages = new[] { "en", "es", "pt-BR", "fr-CA" };
+    public static readonly IReadOnlyList<string> Languages = new[] { "en", "es", "pt-BR", "fr-CA", "sl" };
 
     private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, string>> Tables = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, EngineText> Instances = new(StringComparer.Ordinal);

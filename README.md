@@ -170,9 +170,10 @@ the command under the caret and its parameters.
 | **Designer** | Rulers, grid, snapping, guides, multi-select, align, distribute, z-order, 90 degree rotation, layers, unlimited undo/redo |
 | **Elements** | Text, wrapped text, data fields, 28 ZPL barcode commands, boxes, lines, circles, images |
 | **Label stocks** | A library of label sizes with part-number lookup: type a part number or a size, get the exact label size and media settings ([details](#label-stocks)) |
-| **Files** | Versioned `.rotula` JSON files; saving goes through a temporary file, so a failed save keeps the previous version. Recent files are remembered |
+| **Files** | Versioned `.rotula` JSON files; saving goes through a temporary file, so a failed save keeps the previous version. Recent files are remembered. **Open** and **Save as** also handle `.zpl` ([details](#zpl-files-and-templates-with-variables)) |
 | **Export** | ZPL, PNG and PDF |
 | **ZPL import** | Opens existing `.zpl` files, with warnings and raw passthrough ([details](#import-existing-zpl)) |
+| **ZPL templates** | `{{variables}}` in a `.zpl` file stay variables: the Print dialog asks for them and Save writes the placeholders back ([details](#zpl-files-and-templates-with-variables)) |
 | **Data merge** | CSV, `.xlsx` and read-only database queries, `{{variables}}`, counters, copies per record, batches |
 | **Database sources** | SQL Server, PostgreSQL, MySQL/MariaDB, SQLite and ODBC, plus presets for common cloud services ([details](#database-sources)) |
 | **ZPL coverage** | 222 ZPL commands tracked one by one on a [generated coverage page](docs/zpl-coverage.md) |
@@ -180,7 +181,7 @@ the command under the caret and its parameters.
 | **Printing** | Windows spooler (RAW, including USB) and TCP port 9100, DPI and paper detection, printer profiles, test label, printer status check before and after a job. Any other Windows printer through its driver, as a picture ([details](#printing-to-any-windows-printer)) |
 | **Print station** | A locked, print-only screen for the warehouse floor: pick or scan a label, answer its questions with a barcode scanner, print, and read the printer's answer in large plain words ([details](#print-station)) |
 | **Resolution** | Convert a label between 203, 300 and 600 dpi while keeping its physical size |
-| **Languages** | English, Spanish, Portuguese (Brazil) and French (Canada), switchable live |
+| **Languages** | English, Spanish, Portuguese (Brazil), French (Canada) and Slovenian, switchable live |
 
 ---
 
@@ -311,6 +312,39 @@ This is the part most label tools skip, and Rotula takes it seriously.
 
 All 222 ZPL commands, with their status, are listed on the generated [coverage page](docs/zpl-coverage.md). Read [Known limitations](#known-limitations)
 for what a round trip does not preserve.
+
+---
+
+## ZPL files and templates with variables
+
+ZPL has no way to say "fill this in later": a `.zpl` file is a finished label. Many systems, though, keep a **template** with
+placeholders such as `{{SIF_ARTIKEL}}` and replace them before the file reaches the printer. Rotula can open, print and save
+that kind of file.
+
+**Open and save .zpl directly.** **File > Open** (`Ctrl+O`) takes `.rotula` and `.zpl` files, and a file picked from the recent list or
+given on the command line works the same. A `.zpl` file opens as an editable design, and **Save** (`Ctrl+S`) writes it back as
+`.zpl`; **Save as** offers both formats (the extension you choose decides). **File > Import ZPL** still copies a file as a new,
+unsaved design.
+
+**Switch the option on.** Under **View > Keep {{variables}} in ZPL files** (also a checkbox in the ZPL panel, next to
+**Export .zpl**). The choice is remembered in `settings.json`. With it on:
+
+- **Opening** a `.zpl` file turns every `{{name}}` into a variable of kind *Prompt*: the Print dialog asks the operator for it, and
+  the data merge can fill it from a column of the same name.
+- **The ZPL panel** shows the placeholders, not resolved values, so what you read is what is saved.
+- **Save, Save as .zpl and Export .zpl** write `{{name}}` back exactly as written (the underscore of a name is never written as
+  `_5F`, so the system that fills the template finds it), together with the fixed text and commands of the file.
+- **Printing** asks for the values and prints a normal label; with no answers and answers required, Rotula refuses rather than
+  printing empty fields.
+- **Default values** written as `{{name=value}}` (usually a block of `^FX` comments at the top of the file, where the printer
+  ignores them) fill the variables: the label shows a complete example before anything is typed, and the Print dialog offers the
+  value for the operator to change. The saved file keeps those lines as comments and the fields keep the placeholders. The same
+  values can be typed in **Label properties > Default values...**, one box per variable.
+
+With the option off, a `.zpl` file carries resolved values only, exactly as before the option existed.
+
+Numbered printer fields (`^FN` with data, as a stored format uses) are left alone: their data came with the file and is written
+back unchanged. A try-it file is [`docs/samples/warehouse-label-105x62.zpl`](docs/samples/warehouse-label-105x62.zpl).
 
 ---
 
@@ -640,7 +674,9 @@ Read these before relying on Rotula for production labels, and **always print a 
   in the preview.
 - **Print orientation (`^PO`) and mirror (`^PM`) are shown only in the Preview window.** The canvas and the PNG, JPEG and PDF
   exports show the label as designed (upright); the exports are artwork, not a picture of the printer's output.
-- **Variables do not survive a ZPL round trip.** ZPL cannot express `{{name}}`, so imported ZPL is plain text until you edit it.
+- **Variables in a ZPL round trip need the template option.** ZPL cannot express `{{name}}`, so an ordinary import leaves a
+  placeholder as plain text and an export writes values. Switch on **View > Keep {{variables}} in ZPL files** and the placeholders
+  become variables that survive opening, printing and saving the file ([details](#zpl-files-and-templates-with-variables)).
 - **Raw ZPL is not scaled on DPI conversion.** Unknown commands kept as raw ZPL stay in their original dots when a label is
   converted to another resolution, and Rotula warns you.
 - **Unsupported commands** (see [the coverage page](docs/zpl-coverage.md)) are kept as raw ZPL where possible but are not

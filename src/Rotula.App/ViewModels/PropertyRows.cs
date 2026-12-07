@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -780,4 +781,68 @@ public sealed class TextFormatRow : PropertyRow
 
     /// <inheritdoc />
     public override void Refresh() { }
+}
+
+/// <summary>
+/// The default values of the <c>{{name}}</c> placeholders an element's content uses, one box per name, right under the content box. A placeholder
+/// that the user types appears here without the panel being rebuilt (a rebuild would take the focus from the box being typed in), and a value
+/// entered here is stored at once, so the canvas shows it immediately.
+/// </summary>
+public sealed class ElementDefaultsRow : PropertyRow
+{
+    private readonly Func<IReadOnlyList<string>> _names;
+    private readonly Func<string, Rotula.Core.Model.LabelVariable?> _variable;
+    private readonly Action<string, string> _set;
+
+    /// <summary>Creates the row.</summary>
+    /// <param name="names">The placeholder names of the element's content, in order of appearance (no <c>#</c> counters).</param>
+    /// <param name="variable">Looks a variable up by name, or null when the name has no definition yet.</param>
+    /// <param name="set">Stores the default value of a name (one undoable edit, merging while the user types).</param>
+    public ElementDefaultsRow(Func<IReadOnlyList<string>> names, Func<string, Rotula.Core.Model.LabelVariable?> variable, Action<string, string> set)
+        : base("Panel.ElementDefaults", "VarDefaults.Value.Hint")
+    {
+        _names = names;
+        _variable = variable;
+        _set = set;
+        Sync();
+    }
+
+    /// <summary>The boxes, one per placeholder of the content.</summary>
+    public ObservableCollection<VariableDefaultRow> Items { get; } = new();
+
+    /// <summary>True when the content uses at least one placeholder, so the section is shown at all.</summary>
+    public bool HasItems => Items.Count > 0;
+
+    /// <inheritdoc />
+    public override void Refresh() => Sync();
+
+    private void Sync()
+    {
+        var names = _names();
+        // Drop the boxes of placeholders that left the content.
+        for (int i = Items.Count - 1; i >= 0; i--)
+            if (!names.Any(n => string.Equals(n, Items[i].Name, StringComparison.OrdinalIgnoreCase))) Items.RemoveAt(i);
+
+        int position = 0;
+        foreach (string name in names)
+        {
+            var variable = _variable(name);
+            var row = Items.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (row is null)
+            {
+                // Capture the name for the callback: the closure must not follow the loop variable.
+                string captured = name;
+                row = new VariableDefaultRow(name, variable?.Kind ?? Rotula.Core.Variables.VariableKind.Text, variable?.SampleValue ?? string.Empty,
+                    value => _set(captured, value));
+                Items.Insert(Math.Min(position, Items.Count), row);
+            }
+            else
+            {
+                row.SetKindSilently(variable?.Kind ?? Rotula.Core.Variables.VariableKind.Text);
+                row.SetValueSilently(variable?.SampleValue ?? string.Empty);
+            }
+            position++;
+        }
+        OnPropertyChanged(nameof(HasItems));
+    }
 }

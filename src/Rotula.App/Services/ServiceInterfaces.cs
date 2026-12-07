@@ -126,6 +126,12 @@ public interface IZplImporter
     /// <c>^CI</c> that is active at that point, which a premature UTF-8 decoding of the whole file would corrupt.
     /// </summary>
     ZplImportResult Import(byte[] zpl);
+
+    /// <summary>
+    /// Parses the content of a ZPL file, optionally keeping its <c>{{name}}</c> placeholders as variables (a template, see the
+    /// "ZPL template variables" setting). The default keeps the old behaviour, so an importer that knows nothing about templates still works.
+    /// </summary>
+    ZplImportResult Import(byte[] zpl, bool templateVariables) => Import(zpl);
 }
 
 /// <summary>Placeholder importer used until the ZPL parser in Rotula.Core is wired in.</summary>
@@ -177,6 +183,9 @@ public interface IToolDialogService
 
     /// <summary>Shows the GS1 builder modally; returns true when the user applied it. The default offers no dialog.</summary>
     bool ShowGs1Builder(Rotula.App.ViewModels.Gs1BuilderViewModel viewModel) => false;
+
+    /// <summary>Shows the "Default values" dialog of the label's variables modally; returns true when the user applied it. The default offers no dialog.</summary>
+    bool ShowVariableDefaults(Rotula.App.ViewModels.VariableDefaultsViewModel viewModel) => false;
 
     /// <summary>
     /// Shows the print-time questions of the label modally; returns true when the operator answered them all. The default offers no dialog and

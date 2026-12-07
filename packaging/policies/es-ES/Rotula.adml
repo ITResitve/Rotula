@@ -21,6 +21,7 @@ Valor del registro: Language (texto: auto, en, es, pt-BR o fr-CA).</string>
       <string id="Language_En">Inglés</string>
       <string id="Language_Es">Español</string>
       <string id="Language_PtBr">Portugués (Brasil)</string>
+      <string id="Language_Sl">Esloveno</string>
       <string id="Language_FrCa">Francés (Canadá)</string>
 
       <string id="UpdateCheck">Buscar actualizaciones</string>

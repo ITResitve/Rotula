@@ -55,7 +55,7 @@ rotula help | version
 | `--reference TEXT` | Your own reference (order, wave, shipment), repeated in the result and the server log. |
 | `--counter-file FILE` | Where remembering counters keep their position. |
 | `--json` | The result as JSON, in the same shape as the REST API's answer. |
-| `--lang en\|es\|pt-BR\|fr-CA` | Language of the messages. Without it the Language policy, then the `ROTULA_LANG` environment variable, then Windows decides. |
+| `--lang en\|es\|pt-BR\|fr-CA\|sl` | Language of the messages. Without it the Language policy, then the `ROTULA_LANG` environment variable, then Windows decides. |
 
 Questions a label asks at print time take their **designer default** when no `--answer` is given. A required question without
 a default and without an answer stops the job and lists every question; a sample value is never printed in place of an answer.

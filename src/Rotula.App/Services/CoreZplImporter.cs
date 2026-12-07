@@ -10,11 +10,14 @@ namespace Rotula.App.Services;
 public sealed class CoreZplImporter : IZplImporter
 {
     /// <inheritdoc />
-    public ZplImportResult Import(byte[] zpl)
+    public ZplImportResult Import(byte[] zpl) => Import(zpl, templateVariables: false);
+
+    /// <inheritdoc />
+    public ZplImportResult Import(byte[] zpl, bool templateVariables)
     {
         // ZPL does not say which printhead it was written for; 203 DPI is the most common and can be changed in the label
         // properties afterwards (positions are in dots, so they stay as they are).
-        var result = ZplParser.Parse(zpl, new ZplParseOptions());
+        var result = ZplParser.Parse(zpl, new ZplParseOptions { TemplateVariables = templateVariables });
         return ZplImportResult.Success(result.Document, result.Warnings.Select(Describe).ToList());
     }
 

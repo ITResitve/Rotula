@@ -26,11 +26,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The app's texts in all four languages, embedded as plain XML so messages read the same as in the app. Read-only links. -->
+    <!-- The app's texts in all five languages, embedded as plain XML so messages read the same as in the app. Read-only links. -->
     <EmbeddedResource Include="..\Rotula.App\Resources\Strings.en.resx" Link="Strings\Strings.en.xml" LogicalName="Rotula.Engine.Strings.en.xml" Type="Non-Resx" WithCulture="false" />
     <EmbeddedResource Include="..\Rotula.App\Resources\Strings.es.resx" Link="Strings\Strings.es.xml" LogicalName="Rotula.Engine.Strings.es.xml" Type="Non-Resx" WithCulture="false" />
     <EmbeddedResource Include="..\Rotula.App\Resources\Strings.pt-BR.resx" Link="Strings\Strings.pt-BR.xml" LogicalName="Rotula.Engine.Strings.pt-BR.xml" Type="Non-Resx" WithCulture="false" />
     <EmbeddedResource Include="..\Rotula.App\Resources\Strings.fr-CA.resx" Link="Strings\Strings.fr-CA.xml" LogicalName="Rotula.Engine.Strings.fr-CA.xml" Type="Non-Resx" WithCulture="false" />
+    <EmbeddedResource Include="..\Rotula.App\Resources\Strings.sl.resx" Link="Strings\Strings.sl.xml" LogicalName="Rotula.Engine.Strings.sl.xml" Type="Non-Resx" WithCulture="false" />
   </ItemGroup>
 
 </Project>

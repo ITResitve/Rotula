@@ -7110,4 +7110,67 @@ Hachage à ajouter dans apiKeyHashes du fichier de paramètres : {1}</value>
   <data name="Print.Error.InvalidLabel.Partial" xml:space="preserve">
     <value>Une étiquette comportant des erreurs a arrêté la tâche, alors le reste n’a pas été envoyé. Étiquettes déjà envoyées à l’imprimante avant elle : {0}. Vérifiez quelles étiquettes sont sorties, corrigez les problèmes ci-dessous, puis imprimez seulement celles qui manquent.</value>
   </data>
+  <data name="Menu.ZplTemplateVariables" xml:space="preserve">
+    <value>Conserver les {{variables}} dans les fichiers ZPL</value>
+  </data>
+  <data name="Menu.ZplTemplateVariables.Tip" xml:space="preserve">
+    <value>Le ZPL ne peut pas exprimer une variable. Avec cette option, chaque {{name}} d'un fichier .zpl ouvert devient une variable demandée par la fenêtre d'impression, et Enregistrer ou Exporter réécrit les marqueurs au lieu des valeurs, pour que le fichier reste un modèle. Désactivée, les fichiers ZPL ne contiennent que des valeurs.</value>
+  </data>
+  <data name="Zpl.TemplateVariables" xml:space="preserve">
+    <value>Variables {{ }}</value>
+  </data>
+  <data name="Zpl.TemplateVariables.Tip" xml:space="preserve">
+    <value>Afficher et conserver les marqueurs {{name}} : le code reste un modèle et la fenêtre d'impression demande les valeurs.</value>
+  </data>
+  <data name="Undo.ZplTemplateVariables" xml:space="preserve">
+    <value>variables de modèle ZPL</value>
+  </data>
+  <data name="Import.TemplateVariables" xml:space="preserve">
+    <value>{0} variable(s) conservée(s) du modèle. La fenêtre d'impression les demande ; les noms sont : {1}</value>
+  </data>
+  <data name="Dialog.OpenNotes" xml:space="preserve">
+    <value>Remarques sur le fichier ouvert</value>
+  </data>
+  <data name="Import.TemplateDefaults" xml:space="preserve">
+    <value>Le fichier apporte aussi {0} valeur(s) par défaut, donc l'étiquette montre déjà un exemple&#160;; la fenêtre d'impression les propose à la modification.</value>
+  </data>
+  <data name="Prop.VariableDefaults" xml:space="preserve">
+    <value>Valeurs par défaut...</value>
+  </data>
+  <data name="VarDefaults.Title" xml:space="preserve">
+    <value>Valeurs par défaut</value>
+  </data>
+  <data name="VarDefaults.Intro" xml:space="preserve">
+    <value>La valeur qu'une variable utilise quand les données n'en fournissent pas. Elle remplit l'étiquette à l'écran et la fenêtre d'impression la propose à l'opérateur.</value>
+  </data>
+  <data name="VarDefaults.Value.Hint" xml:space="preserve">
+    <value>Valeur par défaut de {0}</value>
+  </data>
+  <data name="VarDefaults.Footer" xml:space="preserve">
+    <value>Un modèle peut aussi apporter ses valeurs par défaut dans le fichier, sous forme de commentaire {{name=value}}.</value>
+  </data>
+  <data name="Undo.VariableDefaults" xml:space="preserve">
+    <value>valeurs par défaut</value>
+  </data>
+  <data name="Status.VariableDefaults" xml:space="preserve">
+    <value>Valeurs par défaut enregistrées.</value>
+  </data>
+  <data name="Enum.VariableKind.Text" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="Enum.VariableKind.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Enum.VariableKind.Counter" xml:space="preserve">
+    <value>Compteur</value>
+  </data>
+  <data name="Enum.VariableKind.Prompt" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="Enum.VariableKind.Computed" xml:space="preserve">
+    <value>Calculé</value>
+  </data>
+  <data name="Panel.ElementDefaults" xml:space="preserve">
+    <value>Valeurs par défaut</value>
+  </data>
 </root>

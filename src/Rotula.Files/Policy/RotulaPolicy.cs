@@ -9,7 +9,7 @@ public static class PolicyNames
     /// <summary>Key under HKLM (computer) and HKCU (user). The computer value wins.</summary>
     public const string KeyPath = @"SOFTWARE\Policies\P4Software\Rotula";
 
-    /// <summary>Text: "auto", "en", "es", "pt-BR" or "fr-CA". Sets the language and locks the menu.</summary>
+    /// <summary>Text: "auto", "en", "es", "pt-BR", "fr-CA" or "sl". Sets the language and locks the menu.</summary>
     public const string Language = "Language";
 
     /// <summary>Number: 1 turns the update check on, 0 turns it off; either way the user cannot change it.</summary>
@@ -48,7 +48,7 @@ public sealed record RotulaPolicy
     /// The values the Language policy accepts: "auto" and the culture names of the shipped languages, in their canonical
     /// spelling. They must match the app's Loc.SupportedLanguages and the ADMX enum (tests compare them).
     /// </summary>
-    public static readonly IReadOnlyList<string> Languages = new[] { "auto", "en", "es", "pt-BR", "fr-CA" };
+    public static readonly IReadOnlyList<string> Languages = new[] { "auto", "en", "es", "pt-BR", "fr-CA", "sl" };
 
     /// <summary>One of <see cref="Languages"/> when the language is managed; null otherwise.</summary>
     public string? Language { get; init; }

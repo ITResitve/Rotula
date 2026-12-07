@@ -290,6 +290,31 @@ format stored on the printer is recalled. Rotula treats numbered fields as place
   reported as `Format.Field.Mixed` / `Format.Field.Picture`. Opening a stored format keeps the `^DF` line as raw ZPL with a notice; the fields
   come back as placeholders.
 
+### Templates: variables in a .zpl file
+
+A `.zpl` file written as a template keeps `{{name}}` placeholders for another system to fill in. Switch on **View > Keep {{variables}} in
+ZPL files** (or the checkbox in the ZPL panel) and Rotula treats such a file as a template:
+
+* **Open** (`Ctrl+O`, a recent file or the command line) reads the placeholders as variables: every name no variable declares becomes a prompt,
+  so the Print dialog asks for it and a data merge can map a column to it. The ZPL panel shows the placeholders, not values.
+* **Save**, **Save as .zpl** and **Export .zpl** write the placeholders back exactly as written (no `_5F` hex escape, which another system could
+  not match) and keep the fixed text and commands. Printing asks for the values and prints an ordinary label.
+* **Numbered fields** (`^FN` with data) are not turned into placeholders of the template: their data came with the file and is written back
+  unchanged.
+* **Default values** can be written as `{{name=value}}`, usually in a block of comments where the printer ignores them:
+  ```
+  ^FX === DEFAULT PREVIEW VALUES ===
+  ^FX {{SIF_ARTIKEL=105616}}
+  ^FX {{NAZIV_ARTIKEL=Vijak M8 x 40 DIN 933}}
+  ```
+  The variables get the value as their sample, so the canvas shows a complete example before anything is typed and the Print dialog
+  offers the value for the operator to change. On Save the lines stay comments and the fields stay placeholders. The same values can
+  be typed by hand: **Label properties > Default values...** opens one box per variable (kind and current value shown), and applying
+  it stores them as one undo step.
+* With the option off, a `.zpl` file carries resolved values only, as before.
+
+The file `docs/samples/warehouse-label-105x62.zpl` is a working example (nine placeholders, a Code 128 barcode made of two of them).
+
 ### Using it from an AI assistant (MCP)
 
 `set_variable` takes a `kind` (`text`, `date`, `counter`, `prompt`, `computed`) and a `definition` object. See [mcp.md](mcp.md).

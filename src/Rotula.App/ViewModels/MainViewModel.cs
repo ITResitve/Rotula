@@ -12,6 +12,7 @@ using Rotula.Core.Elements;
 using Rotula.Core.Model;
 using Rotula.Core.Sheets;
 using Rotula.Core.Validation;
+using Rotula.Core.Variables;
 using Rotula.Core.Zpl;
 using Rotula.Printing;
 using Rotula.Rendering.Export;
@@ -137,7 +138,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Without a counter store (tests, headless use) a counter that remembers its value refuses to print instead of repeating numbers.
         // Created before the property panel: the panel's font list and overflow check need the text rasterizer it carries.
         Variables = services.Variables ?? new VariableServices(null, services.Dialogs);
-        Properties = new PropertyPanelViewModel(Session, ChooseImageFor, () => Variables.TextRasterizer);
+        Properties = new PropertyPanelViewModel(Session, ChooseImageFor, () => Variables.TextRasterizer, EditVariableDefaults);
         Preview = new PreviewCache(Session);
         // The editable ZPL panel: it re-imports typed text into the session and asks for a fresh text through RefreshZplView.
         ZplSource = new ZplSourceViewModel(Session, services.Debouncer ?? new DispatcherDebouncer(), () => Preview.Data, RefreshZplView);
@@ -179,6 +180,8 @@ public sealed partial class MainViewModel : ObservableObject
         _snapToGrid = _settings.SnapToGrid;
         _snapToGuides = _settings.SnapToGuides;
         _zplPanelVisible = _settings.ZplPanelVisible;
+        _useZplTemplateVariables = _settings.ZplTemplateVariables;
+        ZplSource.TemplateVariables = _settings.ZplTemplateVariables;
         _objectsPanelExpanded = _settings.ObjectsPanelExpanded;
         // Paths read from settings.json are only kept when they are plain local drive paths (see SafeLocalPath).
         foreach (var p in _settings.RecentFiles.Select(SafeLocalPath.TryGetLocalPath).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxRecent))
@@ -402,6 +405,36 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnZplPanelVisibleChanged(bool value) { _settings.ZplPanelVisible = value; SaveSettings(); }
 
+    /// <summary>
+    /// Keep <c>{{name}}</c> placeholders in .zpl files. Switched on (the "ZPL template variables" setting), a placeholder in an opened .zpl file
+    /// becomes a variable the Print dialog asks for, the ZPL panel shows the placeholders instead of the values, and saving or exporting as .zpl
+    /// writes them back, so the file stays a reusable template. Switched off, ZPL files carry values only, as before the option existed.
+    /// </summary>
+    [ObservableProperty]
+    private bool _useZplTemplateVariables;
+
+    partial void OnUseZplTemplateVariablesChanged(bool value)
+    {
+        _settings.ZplTemplateVariables = value;
+        SaveSettings();
+        ZplSource.TemplateVariables = value;
+        // Switching the option on for a label that already has placeholders turns them into variables at once, without waiting for a re-import.
+        if (value) DeclareTemplateVariables();
+        RefreshZplView();
+    }
+
+    /// <summary>
+    /// Declares a variable for every <c>{{name}}</c> the design carries and no variable declares yet, and applies the <c>{{name=value}}</c>
+    /// default values, as one undo step. A no-op when there is nothing to add (the common case: the importer already did it), so switching the
+    /// option on does not fill the undo history.
+    /// </summary>
+    private void DeclareTemplateVariables()
+    {
+        if (!TemplateVariables.HasPendingWork(Session.Document)) return;
+        Session.Edit("Undo.ZplTemplateVariables", d => TemplateVariables.Declare(d));
+        RefreshLayers();
+    }
+
     /// <summary>The Objects list is open; when it is closed the Properties panel gets its height. The choice is remembered.</summary>
     [ObservableProperty]
     private bool _objectsPanelExpanded;
@@ -418,7 +451,7 @@ public sealed partial class MainViewModel : ObservableObject
     public GridSettings Grid => new(LengthUnit.Millimeters, _settings.GridSpacingMm, GridVisible, SnapToGrid);
 
     /// <summary>
-    /// The language setting in use: "auto" or one of <see cref="Loc.SupportedLanguages"/> ("en", "es", "pt-BR", "fr-CA"); the
+    /// The language setting in use: "auto" or one of <see cref="Loc.SupportedLanguages"/> ("en", "es", "pt-BR", "fr-CA", "sl"); the
     /// organization's choice when a policy sets one.
     /// </summary>
     public string LanguageSetting => _settings.LanguageIn(_policy);
@@ -491,6 +524,8 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsLanguagePtBr => LanguageSetting == "pt-BR";
     /// <summary>Menu check state for French (Canada).</summary>
     public bool IsLanguageFrCa => LanguageSetting == "fr-CA";
+    /// <summary>Menu check state for Slovenian.</summary>
+    public bool IsLanguageSl => LanguageSetting == "sl";
 
     /// <summary>Raised when the view should zoom so the whole label fits.</summary>
     public event EventHandler? ZoomToFitRequested;
@@ -741,8 +776,12 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             // The rasterizer draws the text of Windows fonts; without it such a text would be an error and Save ZPL would stay blocked.
-            _zplResult = ZplGenerator.Generate(Session.Document, null, Variables.TextRasterizer);
-            var view = Preview.Data is null ? _zplResult : ZplGenerator.Generate(Session.Document, Preview.Data, Variables.TextRasterizer);
+            // With the template option on, the panel shows the placeholders the .zpl file keeps, so what is shown is what is saved.
+            ZplGenerationResult Generate(IReadOnlyDictionary<string, string>? data) => UseZplTemplateVariables
+                ? ZplGenerator.GenerateTemplate(Session.Document, data, Variables.TextRasterizer)
+                : ZplGenerator.Generate(Session.Document, data, Variables.TextRasterizer);
+            _zplResult = Generate(null);
+            var view = Preview.Data is null ? _zplResult : Generate(Preview.Data);
             ZplText = view.Zpl;
             ZplSource.SetGenerated(view.Zpl);
             Properties.SetIssues(view.Issues);
@@ -799,6 +838,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLanguageEs));
         OnPropertyChanged(nameof(IsLanguagePtBr));
         OnPropertyChanged(nameof(IsLanguageFrCa));
+        OnPropertyChanged(nameof(IsLanguageSl));
     }
 
     /// <summary>The label name used in titles and prompts.</summary>
@@ -881,7 +921,7 @@ public sealed partial class MainViewModel : ObservableObject
         StatusMessage = Loc.Get("Status.NewCreated");
     }
 
-    /// <summary>Opens a .rotula file chosen in a dialog.</summary>
+    /// <summary>Opens a label file chosen in a dialog (.rotula, or a .zpl file that is read as a design).</summary>
     [RelayCommand]
     private void Open()
     {
@@ -901,9 +941,11 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The work of bringing back the opened label's remembered data; completed when nothing needed loading. Tests await it.</summary>
     public Task DataReload { get; private set; } = Task.CompletedTask;
 
-    /// <summary>Opens a .rotula file (also used for files given on the command line or dropped on the window).</summary>
+    /// <summary>Opens a label file (also used for files given on the command line or dropped on the window).</summary>
     public bool LoadFile(string path)
     {
+        // A .zpl file opens as a design: its commands are read the way Import ZPL reads them, and saving it writes ZPL again (see SaveTo).
+        if (IsZplPath(path)) return OpenZplFile(path);
         try
         {
             var content = RotulaFileSerializer.LoadFile(path);
@@ -958,6 +1000,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     private bool SaveTo(string path)
     {
+        // A .zpl name means "write this label as ZPL": the file then is the label's own file, so Ctrl+S keeps writing it as ZPL.
+        if (IsZplPath(path)) return SaveZplTo(path);
         try
         {
             RotulaFileSerializer.Save(Session.Document, path, Data.ToSettings(), LabelSheet);
@@ -973,6 +1017,35 @@ public sealed partial class MainViewModel : ObservableObject
         StatusMessage = Loc.Get("Status.Saved", Path.GetFileName(path));
         return true;
     }
+
+    /// <summary>
+    /// Writes the label as a .zpl file. With the "ZPL template variables" option on, every <c>{{name}}</c> stays in the file as written (the
+    /// values are filled in by whoever prints it); with it off the file carries the resolved values, as Export ZPL always has.
+    /// </summary>
+    private bool SaveZplTo(string path)
+    {
+        var zpl = ZplForFile();
+        if (!CheckNoErrors(zpl)) return false;
+        try
+        {
+            LabelExporter.SaveZpl(zpl.GetZplOrThrow(), path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            _svc.Messages.ShowError(Loc.Get("Dialog.SaveFailed"), Loc.Get("File.Error.Write", path));
+            return false;
+        }
+        FilePath = path;
+        Session.MarkSaved();
+        AddRecent(path);
+        StatusMessage = Loc.Get("Status.Saved", Path.GetFileName(path));
+        return true;
+    }
+
+    /// <summary>The ZPL a file (or an export) gets: placeholders kept when the template option is on, resolved values otherwise.</summary>
+    private ZplGenerationResult ZplForFile() => UseZplTemplateVariables
+        ? ZplGenerator.GenerateTemplate(Session.Document, null, Variables.TextRasterizer)
+        : _zplResult ?? ZplGenerator.Generate(Session.Document, null, Variables.TextRasterizer);
 
     /// <summary>
     /// Brings back the opened label's data and keeps the label "clean": reading data again is not an edit, so the title must not show
@@ -1040,7 +1113,9 @@ public sealed partial class MainViewModel : ObservableObject
     private void Export(ExportKind kind)
     {
         string ext = kind switch { ExportKind.Png => ".png", ExportKind.Jpeg => ".jpg", ExportKind.Pdf => ".pdf", _ => ".zpl" };
-        if (kind == ExportKind.Zpl && !CheckNoErrors()) return;
+        // A ZPL export follows the template option: with it on, the file keeps {{name}} for whoever prints it.
+        var zpl = kind == ExportKind.Zpl ? ZplForFile() : null;
+        if (zpl is not null && !CheckNoErrors(zpl)) return;
         string? path = _svc.Files.PickExportFile(kind, DocumentName + ext);
         if (path is null) return;
         try
@@ -1061,7 +1136,7 @@ public sealed partial class MainViewModel : ObservableObject
                     issues = LabelExporter.SavePdf(LabelDocumentAdapter.ToRenderLabel(Session.Document, record), path);
                     break;
                 default:
-                    LabelExporter.SaveZpl(_zplResult!.GetZplOrThrow(), path);
+                    LabelExporter.SaveZpl(zpl!.GetZplOrThrow(), path);
                     break;
             }
             StatusMessage = Loc.Get("Status.Exported", Path.GetFileName(path));
@@ -1075,11 +1150,14 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Tells the user about errors that stop ZPL export and printing; returns true when there are none.</summary>
-    private bool CheckNoErrors()
+    private bool CheckNoErrors() => CheckNoErrors(_zplResult);
+
+    /// <summary>Tells the user about the errors of <paramref name="result"/>; returns true when it has none.</summary>
+    private bool CheckNoErrors(ZplGenerationResult? result)
     {
-        if (_zplResult is null || _zplResult.HasErrors)
+        if (result is null || result.HasErrors)
         {
-            var lines = (_zplResult?.Issues ?? Array.Empty<ValidationIssue>()).Where(i => i.Severity == ValidationSeverity.Error)
+            var lines = (result?.Issues ?? Array.Empty<ValidationIssue>()).Where(i => i.Severity == ValidationSeverity.Error)
                 .Take(8).Select(Loc.FormatIssue);
             _svc.Messages.ShowError(Loc.Get("Dialog.FixErrors"), Loc.Get("Dialog.FixErrors.Body") + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines));
             return false;
@@ -1094,6 +1172,27 @@ public sealed partial class MainViewModel : ObservableObject
         if (!EnsureSaved()) return;
         string? path = _svc.Files.PickOpenZpl();
         if (path is null) return;
+        ImportZplFile(path, asFile: false);
+    }
+
+    /// <summary>True when <paramref name="path"/> names a file that holds ZPL rather than a Rotula design.</summary>
+    private static bool IsZplPath(string path) =>
+        path.EndsWith(".zpl", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Reads <paramref name="path"/> as ZPL and opens it. As a file ("Open") the path stays the label's own file, so Save writes ZPL back;
+    /// as an import it becomes an unsaved design. A .zpl read with "ZPL template variables" on keeps its <c>{{name}}</c> placeholders as
+    /// variables, which is what makes Save write the same placeholders back.
+    /// </summary>
+    private bool OpenZplFile(string path)
+    {
+        if (!ImportZplFile(path, asFile: true)) return false;
+        AddRecent(path);
+        return true;
+    }
+
+    private bool ImportZplFile(string path, bool asFile)
+    {
         byte[] zpl;
         try
         {
@@ -1102,18 +1201,29 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _svc.Messages.ShowError(Loc.Get("Dialog.ImportFailed"), Loc.Get("File.Error.Read", Path.GetFileName(path)));
-            return;
+            RemoveRecent(path);
+            return false;
         }
-        var result = _svc.ZplImporter.Import(zpl);
+        var result = _svc.ZplImporter.Import(zpl, UseZplTemplateVariables);
         if (result.Document is null)
         {
             _svc.Messages.ShowError(Loc.Get("Dialog.ImportFailed"), Loc.Get(result.MessageKey ?? "Import.Failed"));
-            return;
+            RemoveRecent(path);
+            return false;
         }
-        OpenDocument(result.Document, null, markDirty: true);
-        StatusMessage = Loc.Get("Status.Imported", Path.GetFileName(path));
-        if (result.Warnings.Count > 0)
-            _svc.Messages.ShowInfo(Loc.Get("Dialog.ImportNotes"), string.Join(Environment.NewLine, result.Warnings));
+        OpenDocument(result.Document, asFile ? path : null, markDirty: !asFile);
+        StatusMessage = Loc.Get(asFile ? "Status.Opened" : "Status.Imported", Path.GetFileName(path));
+        var notes = new List<string>(result.Warnings);
+        // What the placeholders became: the operator is asked for these when the label is printed, and Save writes them back. Only the prompts
+        // are listed: the numbered printer fields (^FN) keep a plain variable of their own and are not asked for.
+        var names = Session.Document.Variables.Where(v => v.Kind == VariableKind.Prompt).Select(v => v.Name).ToList();
+        if (UseZplTemplateVariables && names.Count > 0)
+            notes.Add(Loc.Get("Import.TemplateVariables", names.Count, string.Join(", ", names.Take(8)) + (names.Count > 8 ? "…" : string.Empty)));
+        // Default values written as {{name=value}}: they fill the label on screen and are offered to the operator when printing.
+        if (UseZplTemplateVariables && TemplateVariables.DefaultsIn(Session.Document) is { Count: > 0 } defaults)
+            notes.Add(Loc.Get("Import.TemplateDefaults", defaults.Count));
+        if (notes.Count > 0) _svc.Messages.ShowInfo(Loc.Get(asFile ? "Dialog.OpenNotes" : "Dialog.ImportNotes"), string.Join(Environment.NewLine, notes));
+        return true;
     }
 
     /// <summary>
@@ -1451,6 +1561,27 @@ public sealed partial class MainViewModel : ObservableObject
             if (d.Elements.FirstOrDefault(e => e.Id == elementId) is ImageElement img) img.Source = bitmap;
         });
         return true;
+    }
+
+    /// <summary>
+    /// Opens the "Default values" dialog of the label's variables: one box per variable, filled in by the user, stored as one undo step when the
+    /// dialog is applied. The values fill the label on screen and are the answers the Print dialog offers.
+    /// </summary>
+    private void EditVariableDefaults()
+    {
+        var doc = Session.Document;
+        if (doc.Variables.Count == 0) return;
+        var dialog = new VariableDefaultsViewModel(doc.Variables);
+        if (!_svc.Dialogs.ShowVariableDefaults(dialog) || !dialog.Accepted) return;
+        Session.Edit("Undo.VariableDefaults", d =>
+        {
+            foreach (var (name, value) in dialog.Values)
+            {
+                var target = d.Variables.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (target is not null) target.SampleValue = value;
+            }
+        });
+        StatusMessage = Loc.Get("Status.VariableDefaults");
     }
 
     // ----------------------------------------------------------------------------------- view commands

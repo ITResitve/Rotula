@@ -43,7 +43,7 @@ public sealed record EngineSettings
     /// <summary>Largest label file, in bytes.</summary>
     public long MaxLabelBytes { get; init; } = 5 * 1024 * 1024;
 
-    /// <summary>Language of the messages when the request sends no <c>Accept-Language</c>: <c>en</c>, <c>es</c>, <c>pt-BR</c> or <c>fr-CA</c>.</summary>
+    /// <summary>Language of the messages when the request sends no <c>Accept-Language</c>: <c>en</c>, <c>es</c>, <c>pt-BR</c>, <c>fr-CA</c> or <c>sl</c>.</summary>
     public string Language { get; init; } = "en";
 
     /// <summary>Counter file of serial numbers that remember their value; null = the running account's own (<c>%AppData%\Rotula\counters.json</c>).</summary>

@@ -281,6 +281,16 @@ internal sealed class FakeToolDialogs : IToolDialogService
         OnGs1Builder?.Invoke(viewModel);
         return viewModel.Applied;
     }
+
+    /// <summary>What the "user" does inside the "Default values" dialog; the fake returns whether it was applied.</summary>
+    public Action<Rotula.App.ViewModels.VariableDefaultsViewModel>? OnVariableDefaults;
+    public readonly List<Rotula.App.ViewModels.VariableDefaultsViewModel> VariableDefaultsDialogs = new();
+    public bool ShowVariableDefaults(Rotula.App.ViewModels.VariableDefaultsViewModel viewModel)
+    {
+        VariableDefaultsDialogs.Add(viewModel);
+        OnVariableDefaults?.Invoke(viewModel);
+        return viewModel.Accepted;
+    }
 }
 
 /// <summary>

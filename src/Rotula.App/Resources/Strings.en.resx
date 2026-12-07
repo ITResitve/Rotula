@@ -7110,4 +7110,67 @@ Hash to add to apiKeyHashes in the settings file: {1}</value>
   <data name="Print.Error.InvalidLabel.Partial" xml:space="preserve">
     <value>A label with errors stopped the job, so the rest was not sent. Labels already sent to the printer before it: {0}. Check which labels came out, fix the problems below, then print only the ones that are missing.</value>
   </data>
+  <data name="Menu.ZplTemplateVariables" xml:space="preserve">
+    <value>Keep {{variables}} in ZPL files</value>
+  </data>
+  <data name="Menu.ZplTemplateVariables.Tip" xml:space="preserve">
+    <value>ZPL cannot express a variable. With this on, every {{name}} in an opened .zpl file becomes a variable the Print dialog asks for, and Save or Export writes the placeholders back instead of the values, so the file stays a template. With it off, ZPL files carry values only.</value>
+  </data>
+  <data name="Zpl.TemplateVariables" xml:space="preserve">
+    <value>Variables {{ }}</value>
+  </data>
+  <data name="Zpl.TemplateVariables.Tip" xml:space="preserve">
+    <value>Show and keep {{name}} placeholders: the code stays a template and the Print dialog asks for the values.</value>
+  </data>
+  <data name="Undo.ZplTemplateVariables" xml:space="preserve">
+    <value>ZPL template variables</value>
+  </data>
+  <data name="Import.TemplateVariables" xml:space="preserve">
+    <value>Kept {0} variable(s) from the template. The Print dialog asks for them; the names are: {1}</value>
+  </data>
+  <data name="Dialog.OpenNotes" xml:space="preserve">
+    <value>Notes about the opened file</value>
+  </data>
+  <data name="Import.TemplateDefaults" xml:space="preserve">
+    <value>The file also carries {0} default value(s), so the label already shows an example; the Print dialog offers them for editing.</value>
+  </data>
+  <data name="Prop.VariableDefaults" xml:space="preserve">
+    <value>Default values...</value>
+  </data>
+  <data name="VarDefaults.Title" xml:space="preserve">
+    <value>Default values</value>
+  </data>
+  <data name="VarDefaults.Intro" xml:space="preserve">
+    <value>The value a variable uses when the data has none. It fills the label on screen and the Print dialog offers it to the operator.</value>
+  </data>
+  <data name="VarDefaults.Value.Hint" xml:space="preserve">
+    <value>Default value of {0}</value>
+  </data>
+  <data name="VarDefaults.Footer" xml:space="preserve">
+    <value>A template can also bring its defaults in the file, as a {{name=value}} comment.</value>
+  </data>
+  <data name="Undo.VariableDefaults" xml:space="preserve">
+    <value>default values</value>
+  </data>
+  <data name="Status.VariableDefaults" xml:space="preserve">
+    <value>Default values saved.</value>
+  </data>
+  <data name="Enum.VariableKind.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Enum.VariableKind.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Enum.VariableKind.Counter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="Enum.VariableKind.Prompt" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="Enum.VariableKind.Computed" xml:space="preserve">
+    <value>Computed</value>
+  </data>
+  <data name="Panel.ElementDefaults" xml:space="preserve">
+    <value>Default values</value>
+  </data>
 </root>

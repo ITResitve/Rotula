@@ -24,6 +24,7 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
 {
     private readonly EditorSession _session;
     private readonly Func<string, bool> _replaceImage;
+    private readonly Action? _editVariableDefaults;
     private string _builtFor = "#";
     private IReadOnlyList<ValidationIssue> _issues = Array.Empty<ValidationIssue>();
 
@@ -31,10 +32,13 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
     /// <param name="session">The editing session.</param>
     /// <param name="replaceImage">Called with an element id when the user presses "Choose image"; returns true when it changed the image.</param>
     /// <param name="textRasterizer">Gives the rasterizer that lists and measures Windows fonts for the formatting controls; may be null or return null.</param>
-    public PropertyPanelViewModel(EditorSession session, Func<string, bool>? replaceImage = null, Func<Rotula.Core.Text.ITextRasterizer?>? textRasterizer = null)
+    /// <param name="editVariableDefaults">Opens the "Default values" dialog of the label's variables; null hides the button.</param>
+    public PropertyPanelViewModel(EditorSession session, Func<string, bool>? replaceImage = null, Func<Rotula.Core.Text.ITextRasterizer?>? textRasterizer = null,
+        Action? editVariableDefaults = null)
     {
         _session = session;
         _replaceImage = replaceImage ?? (_ => false);
+        _editVariableDefaults = editVariableDefaults;
         // Created before the panel listens to the session itself, so the formatting state is already refreshed when the rows are refreshed.
         Format = new TextFormatViewModel(session, textRasterizer ?? (() => null));
         _session.SelectionChanged += (_, _) => Rebuild();
@@ -94,6 +98,7 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
         string key = SelectionKey();
         if (key != _builtFor) { Rebuild(); return; }
         foreach (var r in Rows) { r.Refresh(); r.RefreshVisibility(); }
+        SyncContentDefaults();
     }
 
     private string SelectionKey()
@@ -432,6 +437,63 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
             setDiscrete: (v, undoKey) => EditContent(id, labelKey, v, undoKey),
             warning: () => _fields?.MissingText(El<LabelElement>(id)) ?? string.Empty);
 
+    /// <summary>The distinct placeholder names of an element's content, in order of appearance (a <c>#</c> counter is not a variable of the label).</summary>
+    private IReadOnlyList<string> ContentPlaceholderNames(string id)
+    {
+        string? template = _session.Document.Elements.FirstOrDefault(x => x.Id == id) switch
+        {
+            TextElement t => t.GetTemplate(),
+            BarcodeElement b => b.Data,
+            _ => null,
+        };
+        if (template is null) return Array.Empty<string>();
+        return VariableResolver.FindVariables(template).Where(n => !n.StartsWith('#')).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// The boxes for the default values of the placeholders the element's content uses, right under the content. The row follows the content as
+    /// the user types, so a new <c>{{name}}</c> gets its box without the panel being rebuilt (which would take the focus from the content box).
+    /// </summary>
+    private ElementDefaultsRow ContentDefaultsRow(string id) =>
+        new(() => ContentPlaceholderNames(id),
+            name => _session.Document.Variables.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase)),
+            EditVariableSample);
+
+    /// <summary>
+    /// Stores the default value of one variable as one undoable edit; typing in the box merges the steps. A placeholder that has no variable yet
+    /// (typed by hand) gets a plain one, so the value shows on the label and in the Print dialog.
+    /// </summary>
+    private void EditVariableSample(string name, string value) =>
+        _session.Edit("Undo.VariableDefaults", d =>
+        {
+            var variable = d.Variables.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (variable is null) d.Variables.Add(new LabelVariable(name, value));
+            else variable.SampleValue = value;
+        }, mergeKey: "vardef:" + name);
+
+    /// <summary>
+    /// Puts the default-value boxes under the content when the content uses placeholders. A text without any keeps its formatting block right
+    /// under the content (the row would be an empty section); a placeholder typed later is picked up by <see cref="SyncContentDefaults"/>.
+    /// </summary>
+    private void AddContentDefaultsRowIfNeeded(string id)
+    {
+        if (ContentPlaceholderNames(id).Count == 0) return;
+        Rows.Add(ContentDefaultsRow(id));
+    }
+
+    /// <summary>
+    /// Adds the default-value row when the content of the selected element starts using a placeholder while the panel is open, without
+    /// rebuilding the panel (the box being typed in keeps its focus). Rows of placeholders that leave the content stay but hide themselves.
+    /// </summary>
+    private void SyncContentDefaults()
+    {
+        var selected = _session.SelectedElements.FirstOrDefault();
+        if (selected is not (TextElement or BarcodeElement) || Rows.OfType<ElementDefaultsRow>().Any()) return;
+        if (ContentPlaceholderNames(selected.Id).Count == 0) return;
+        int at = Rows.ToList().FindIndex(r => r.LabelKey is "Prop.Text" or "Prop.Data");
+        if (at >= 0) Rows.Insert(at + 1, ContentDefaultsRow(selected.Id));
+    }
+
     private void EditContent(string id, string labelKey, string value, string? discreteUndoKey)
     {
         bool hadSpec = _session.Document.Elements.FirstOrDefault(x => x.Id == id) is BarcodeElement { QrContentSpec.Length: > 0 };
@@ -480,6 +542,8 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
         Rows.Add(new HeadingRow("Panel.Text"));
         // A legacy data-field element is shown as the text it is: its content is the field, written {{name}}.
         Rows.Add(ContentRow(id, "Prop.Text", multiline: true, () => El<TextElement>(id).GetTemplate()));
+        // The default values of the placeholders in that text, right under it (only when it has any: the formatting block stays next to a plain text).
+        AddContentDefaultsRowIfNeeded(id);
 
         // Font, size, bold / italic / underline, alignment and the overflow warning live in one block that shares its state with the canvas toolbar.
         Rows.Add(new HeadingRow("Panel.Format"));
@@ -581,6 +645,8 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
         if (info.Supports(BarcodeOption.QrContentSpec)) dataRow.WithAction(Loc.Get("QrContent.Open"), () => EditQrContent(id));
         else if (info.Symbology is BarcodeSymbology.Code128 or BarcodeSymbology.DataMatrix) dataRow.WithAction(Loc.Get("Gs1Builder.Open"), () => EditGs1(id));
         Rows.Add(dataRow);
+        // The default values of the placeholders in the barcode data, right under it.
+        AddContentDefaultsRowIfNeeded(id);
         // The builder status is the QrContentSpec option; it is shown first so it stays close to the content it describes.
         if (info.Supports(BarcodeOption.QrContentSpec)) AddBarcodeOption(id, element, info, BarcodeOption.QrContentSpec);
         foreach (var option in info.Options.Where(o => o != BarcodeOption.QrContentSpec))
@@ -979,6 +1045,9 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
         Rows.Add(new HeadingRow("Panel.Variables"));
         Rows.Add(new TextRow("Prop.Variables", () => VariablesToText(doc()), v => EditDoc("vars", d => ApplyVariables(d, v)),
             multiline: true, hintKey: "Prop.Variables.Hint", validate: v => ParseVariables(v, out _) ? null : Loc.Get("Validation.Variables")));
+        // The same values as a box per variable: nowrap typing, one undoable step, and a place the user looks for "default value".
+        if (_editVariableDefaults is not null && doc().Variables.Count > 0)
+            Rows.Add(new ActionRow("Prop.VariableDefaults", _editVariableDefaults));
     }
 
     /// <summary>True when the stock id is in the library.</summary>

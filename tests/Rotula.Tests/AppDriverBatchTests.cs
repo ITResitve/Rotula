@@ -661,7 +661,8 @@ public class AppDriverBatchTests : IDisposable
             // The preview notes in picture mode must not promise more than the print keeps: the Print dialog lists what is left out.
             var resx = UiStrings.Read(lang);
             // No-break spaces (French typography) are compared as plain spaces, so the check cannot pass on a space alone.
-            foreach (var (key, old) in OldPreviewNotes[lang])
+            if (!OldPreviewNotes.TryGetValue(lang, out var olds)) continue;
+            foreach (var (key, old) in olds)
                 Assert.NotEqual(old, resx[key].Replace(' ', ' ').Replace(' ', ' '));
         }
     }

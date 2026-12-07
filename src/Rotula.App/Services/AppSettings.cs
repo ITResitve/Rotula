@@ -6,7 +6,7 @@ namespace Rotula.App.Services;
 /// <summary>User preferences stored in %AppData%\Rotula\settings.json.</summary>
 public sealed class AppSettings
 {
-    /// <summary>"auto" (follow Windows), "en", "es", "pt-BR" or "fr-CA".</summary>
+    /// <summary>"auto" (follow Windows), "en", "es", "pt-BR", "fr-CA" or "sl".</summary>
     public string Language { get; set; } = "auto";
 
     /// <summary>Ruler unit: "Millimeters", "Inches" or "Dots".</summary>
@@ -23,6 +23,13 @@ public sealed class AppSettings
 
     /// <summary>Show the ZPL code panel under the canvas. Hidden by default; the choice is remembered.</summary>
     public bool ZplPanelVisible { get; set; }
+
+    /// <summary>
+    /// Keep <c>{{name}}</c> placeholders in .zpl files (off by default, as before the option existed). Switched on, a placeholder in an opened
+    /// .zpl file becomes a variable the Print dialog asks for, and saving or exporting as .zpl writes the placeholders back instead of the values,
+    /// so the file stays a reusable template. See <c>Rotula.Core.Variables.TemplateVariables</c>.
+    /// </summary>
+    public bool ZplTemplateVariables { get; set; }
 
     /// <summary>Share of the right-hand column's height given to the Properties panel (the Objects list gets the rest). 0.2 to 0.8.</summary>
     public double PropertiesPanelShare { get; set; } = 0.55;
@@ -194,7 +201,7 @@ public sealed class JsonSettingsStore : ISettingsStore
 {
     private const string Header =
         "// Rotula settings. Edit with the program closed, or change them from the menus.\n" +
-        "// language: \"auto\" follows Windows, or use \"en\" / \"es\" / \"pt-BR\" / \"fr-CA\".\n" +
+        "// language: \"auto\" follows Windows, or use \"en\" / \"es\" / \"pt-BR\" / \"fr-CA\" / \"sl\".\n" +
         "// unit: \"Millimeters\", \"Inches\" or \"Dots\".\n" +
         "// updateCheckEnabled: true asks GitHub once a day whether a newer version exists (off by default; nothing is sent about you).\n" +
         "// autosaveSeconds: how often (in seconds) a recovery copy of a label with unsaved changes is kept, so a crash or power cut does not lose your work.\n" +
