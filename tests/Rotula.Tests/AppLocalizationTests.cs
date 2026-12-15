@@ -288,6 +288,13 @@ public class AppLocalizationTests : IDisposable
     [InlineData("de-AT", "de")]
     [InlineData("de-CH", "de")]
     [InlineData("de", "de")]
+    [InlineData("hr-HR", "hr")]
+    [InlineData("hr", "hr")]
+    [InlineData("bs-BA", "bs")]
+    [InlineData("bs", "bs")]
+    [InlineData("sr-RS", "sr")]
+    [InlineData("sr-Latn-RS", "sr")]
+    [InlineData("sr", "sr")]
     [InlineData("it-IT", "en")]
     public void ResolveLanguage_MapsTheWindowsLanguage_ToTheClosestShippedOne(string windows, string expected)
     {
@@ -305,6 +312,9 @@ public class AppLocalizationTests : IDisposable
     [InlineData("fr-ca", "en-US", "fr-CA")]
     [InlineData("de", "en-US", "de")]
     [InlineData("DE", "es-ES", "de")]
+    [InlineData("hr", "en-US", "hr")]
+    [InlineData("bs", "en-US", "bs")]
+    [InlineData("sr", "en-US", "sr")]
     public void ResolveLanguage_AnExplicitChoiceWins(string setting, string windows, string expected)
     {
         Assert.Equal(expected, Loc.ResolveLanguage(setting, new CultureInfo(windows)));

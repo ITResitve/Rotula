@@ -222,6 +222,9 @@
           <MenuItem Header="Fran&#231;ais (Canada)" Command="{Binding SetLanguageCommand}" CommandParameter="fr-CA" IsChecked="{Binding IsLanguageFrCa, Mode=OneWay}" />
           <MenuItem Header="Sloven&#353;&#269;ina" Command="{Binding SetLanguageCommand}" CommandParameter="sl" IsChecked="{Binding IsLanguageSl, Mode=OneWay}" />
           <MenuItem Header="Deutsch" Command="{Binding SetLanguageCommand}" CommandParameter="de" IsChecked="{Binding IsLanguageDe, Mode=OneWay}" />
+          <MenuItem Header="Hrvatski" Command="{Binding SetLanguageCommand}" CommandParameter="hr" IsChecked="{Binding IsLanguageHr, Mode=OneWay}" />
+          <MenuItem Header="Bosanski" Command="{Binding SetLanguageCommand}" CommandParameter="bs" IsChecked="{Binding IsLanguageBs, Mode=OneWay}" />
+          <MenuItem Header="Srpski" Command="{Binding SetLanguageCommand}" CommandParameter="sr" IsChecked="{Binding IsLanguageSr, Mode=OneWay}" />
           <!-- A Group Policy / Intune setting fixes the language: the entries above are disabled and this note says why. -->
           <Separator Visibility="{Binding IsLanguageManaged, Converter={StaticResource B2V}}" />
           <MenuItem Header="{loc:T Policy.Managed}" IsEnabled="False" Visibility="{Binding IsLanguageManaged, Converter={StaticResource B2V}}" />

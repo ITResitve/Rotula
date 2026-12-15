@@ -50,6 +50,15 @@
           <item displayName="$(string.Language_De)">
             <value><string>de</string></value>
           </item>
+          <item displayName="$(string.Language_Hr)">
+            <value><string>hr</string></value>
+          </item>
+          <item displayName="$(string.Language_Bs)">
+            <value><string>bs</string></value>
+          </item>
+          <item displayName="$(string.Language_Sr)">
+            <value><string>sr</string></value>
+          </item>
         </enum>
       </elements>
     </policy>
