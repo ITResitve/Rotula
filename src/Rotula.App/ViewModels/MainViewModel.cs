@@ -451,7 +451,7 @@ public sealed partial class MainViewModel : ObservableObject
     public GridSettings Grid => new(LengthUnit.Millimeters, _settings.GridSpacingMm, GridVisible, SnapToGrid);
 
     /// <summary>
-    /// The language setting in use: "auto" or one of <see cref="Loc.SupportedLanguages"/> ("en", "es", "pt-BR", "fr-CA", "sl"); the
+    /// The language setting in use: "auto" or one of <see cref="Loc.SupportedLanguages"/> ("en", "es", "pt-BR", "fr-CA", "sl", "de"); the
     /// organization's choice when a policy sets one.
     /// </summary>
     public string LanguageSetting => _settings.LanguageIn(_policy);
@@ -526,6 +526,8 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsLanguageFrCa => LanguageSetting == "fr-CA";
     /// <summary>Menu check state for Slovenian.</summary>
     public bool IsLanguageSl => LanguageSetting == "sl";
+    /// <summary>Menu check state for German.</summary>
+    public bool IsLanguageDe => LanguageSetting == "de";
 
     /// <summary>Raised when the view should zoom so the whole label fits.</summary>
     public event EventHandler? ZoomToFitRequested;
@@ -839,6 +841,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLanguagePtBr));
         OnPropertyChanged(nameof(IsLanguageFrCa));
         OnPropertyChanged(nameof(IsLanguageSl));
+        OnPropertyChanged(nameof(IsLanguageDe));
     }
 
     /// <summary>The label name used in titles and prompts.</summary>

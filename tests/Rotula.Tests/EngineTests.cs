@@ -405,8 +405,10 @@ public class EngineSupportTests
     [InlineData("pt", "pt-BR")]
     [InlineData("pt-PT", "pt-BR")]
     [InlineData("fr-FR,en;q=0.5", "fr-CA")]
-    [InlineData("de-DE,es;q=0.8", "es")]
-    [InlineData("de", "en")]
+    [InlineData("de-DE,es;q=0.8", "de")]
+    [InlineData("de", "de")]
+    [InlineData("de-AT", "de")]
+    [InlineData("it-IT", "en")]
     [InlineData(null, "en")]
     public void Language_IsTheClosestShippedOne(string? requested, string expected) => Assert.Equal(expected, EngineText.Resolve(requested));
 

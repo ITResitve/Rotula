@@ -181,7 +181,7 @@ the command under the caret and its parameters.
 | **Printing** | Windows spooler (RAW, including USB) and TCP port 9100, DPI and paper detection, printer profiles, test label, printer status check before and after a job. Any other Windows printer through its driver, as a picture ([details](#printing-to-any-windows-printer)) |
 | **Print station** | A locked, print-only screen for the warehouse floor: pick or scan a label, answer its questions with a barcode scanner, print, and read the printer's answer in large plain words ([details](#print-station)) |
 | **Resolution** | Convert a label between 203, 300 and 600 dpi while keeping its physical size |
-| **Languages** | English, Spanish, Portuguese (Brazil), French (Canada) and Slovenian, switchable live |
+| **Languages** | English, Spanish, Portuguese (Brazil), French (Canada), Slovenian and German, switchable live |
 
 ---
 

@@ -47,6 +47,9 @@
           <item displayName="$(string.Language_Sl)">
             <value><string>sl</string></value>
           </item>
+          <item displayName="$(string.Language_De)">
+            <value><string>de</string></value>
+          </item>
         </enum>
       </elements>
     </policy>

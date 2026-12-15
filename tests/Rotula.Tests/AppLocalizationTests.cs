@@ -262,13 +262,13 @@ public class AppLocalizationTests : IDisposable
     {
         Assert.Equal("es", Loc.ResolveLanguage("auto", new CultureInfo("es-PA")));
         Assert.Equal("es", Loc.ResolveLanguage(null, new CultureInfo("es-ES")));
-        Assert.Equal("en", Loc.ResolveLanguage("auto", new CultureInfo("de-DE"))); // unsupported -> English
+        Assert.Equal("de", Loc.ResolveLanguage("auto", new CultureInfo("de-DE"))); // German is shipped
         Assert.Equal("en", Loc.ResolveLanguage("auto", new CultureInfo("ja-JP")));
         Assert.Equal("en", Loc.ResolveLanguage("auto", new CultureInfo("en-US")));
         Assert.Equal("en", Loc.ResolveLanguage("auto", CultureInfo.InvariantCulture));
         Assert.Equal("en", Loc.ResolveLanguage("en", new CultureInfo("es-ES"))); // explicit choice wins
         Assert.Equal("es", Loc.ResolveLanguage("es", new CultureInfo("en-US")));
-        Assert.Equal("en", Loc.ResolveLanguage("klingon", new CultureInfo("de-DE")));
+        Assert.Equal("de", Loc.ResolveLanguage("klingon", new CultureInfo("de-DE"))); // an unknown choice follows Windows, which is German here
     }
 
     [Theory]
@@ -284,6 +284,10 @@ public class AppLocalizationTests : IDisposable
     [InlineData("es-MX", "es")]
     [InlineData("es-419", "es")]
     [InlineData("en-GB", "en")]
+    [InlineData("de-DE", "de")]
+    [InlineData("de-AT", "de")]
+    [InlineData("de-CH", "de")]
+    [InlineData("de", "de")]
     [InlineData("it-IT", "en")]
     public void ResolveLanguage_MapsTheWindowsLanguage_ToTheClosestShippedOne(string windows, string expected)
     {
@@ -299,6 +303,8 @@ public class AppLocalizationTests : IDisposable
     [InlineData("fr-CA", "es-ES", "fr-CA")]
     [InlineData("PT-br", "en-US", "pt-BR")] // a hand-edited settings.json in another case still counts
     [InlineData("fr-ca", "en-US", "fr-CA")]
+    [InlineData("de", "en-US", "de")]
+    [InlineData("DE", "es-ES", "de")]
     public void ResolveLanguage_AnExplicitChoiceWins(string setting, string windows, string expected)
     {
         Assert.Equal(expected, Loc.ResolveLanguage(setting, new CultureInfo(windows)));

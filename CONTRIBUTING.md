@@ -19,8 +19,8 @@ These are product rules; changes that break them will not be merged.
   file (`127.0.0.1` by default), and talks only to the printers that file allows.
 - **Light theme only.**
 - **English, Spanish, Portuguese (Brazil), French (Canada) and Slovenščina** through `.resx` resources in `src/Rotula.App/Resources`
-  (`Strings.en.resx`, `Strings.es.resx`, `Strings.pt-BR.resx`, `Strings.fr-CA.resx`, `Strings.sl.resx`). Every new user-visible string needs all
-  five: en, es, pt-BR, fr-CA, sl, with the same `{0}` placeholders and `_` access keys. French follows Canadian (OQLF) usage, with
+  (`Strings.en.resx`, `Strings.es.resx`, `Strings.pt-BR.resx`, `Strings.fr-CA.resx`, `Strings.sl.resx`, `Strings.de.resx`). Every new user-visible string needs all
+  six: en, es, pt-BR, fr-CA, sl, de, with the same `{0}` placeholders and `_` access keys. French follows Canadian (OQLF) usage, with
   a non-breaking space before `:` `;` `!` `?` and inside « ». Core returns message keys, not text.
 - **Permissive dependencies only** (MIT, Apache-2.0, BSD and similar). Add any new package to
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) in the same pull request. Discuss new dependencies in an issue first.
