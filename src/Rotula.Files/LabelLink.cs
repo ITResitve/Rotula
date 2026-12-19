@@ -127,13 +127,26 @@ public static class LabelLinkFetcher
         }
 
         byte[] bytes = ms.ToArray();
-        string targetFolder = folder ?? DefaultFolder;
-        Directory.CreateDirectory(targetFolder);
         string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uri.AbsoluteUri)))[..8].ToLowerInvariant();
         string extension = LooksLikeJson(bytes) ? ".rotula" : ".zpl";
-        string path = Path.Combine(targetFolder, hash + "-" + SafeName(response, uri) + extension);
-        await File.WriteAllBytesAsync(path, bytes, ct).ConfigureAwait(false);
-        return path;
+        string name = hash + "-" + SafeName(response, uri) + extension;
+        string targetFolder = folder ?? DefaultFolder;
+        try
+        {
+            Directory.CreateDirectory(targetFolder);
+            string path = Path.Combine(targetFolder, name);
+            await File.WriteAllBytesAsync(path, bytes, ct).ConfigureAwait(false);
+            return path;
+        }
+        catch (Exception ex) when (folder is null && ex is UnauthorizedAccessException or IOException)
+        {
+            // A locked-down profile or a sandbox can refuse the links folder; the per-user temporary folder is the fallback.
+            targetFolder = Path.Combine(Path.GetTempPath(), "Rotula", "links");
+            Directory.CreateDirectory(targetFolder);
+            string path = Path.Combine(targetFolder, name);
+            await File.WriteAllBytesAsync(path, bytes, ct).ConfigureAwait(false);
+            return path;
+        }
     }
 
     /// <summary>Gets a presentable base name from Content-Disposition or the last segment of the address.</summary>

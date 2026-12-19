@@ -27,8 +27,8 @@ echo '<a href="' . htmlspecialchars($link, ENT_QUOTES) . '">Odpri etiketo v Rotu
 ## What happens when the link is clicked
 
 - **A label on a web server** — Rotula first asks in a small dialog whether to open the label from that address. After the
-  answer yes it downloads the file (at most 32 MiB, 30 seconds), keeps it in `%AppData%\Rotula\links` and opens it in
-  the editor like any other label. The file name is the name from the server (or the last part of the address), with the
+  answer yes it downloads the file (at most 32 MiB, 30 seconds), keeps it in `%AppData%\Rotula\links` (or, when that folder cannot be written in a locked-down profile, in
+  `%Temp%\Rotula\links`) and opens it in the editor like any other label. The file name is the name from the server (or the last part of the address), with the
   format added: a download whose first non-blank character is `{` becomes `.rotula`, anything else `.zpl`. Saving writes
   that downloaded copy; use Save as for another place.
 - **A label on this computer or a file share** — opens directly, without a question.
