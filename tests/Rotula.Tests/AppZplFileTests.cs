@@ -168,6 +168,57 @@ public class AppZplFileTests : IDisposable
     }
 
     [Fact]
+    public void Exact_source_survives_saving_the_label_as_rotula_and_opening_it_again()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string zplPath = Path_("original.zpl");
+        string original = "^XA\r\n^CI28\r\n^FX rocno urejen komentar\r\n^PW800\r\n^FO10,10^A0N,30,30^FDHello   world^FS\r\n^XZ\r\n";
+        byte[] originalBytes = new UTF8Encoding(false).GetBytes(original);
+        File.WriteAllBytes(zplPath, originalBytes);
+
+        Assert.True(vm.LoadFile(zplPath));
+        string rotulaPath = Path_("shranjeno.rotula");
+        _fake.SavePath = rotulaPath;
+        vm.SaveAsCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        Assert.Equal(rotulaPath, vm.FilePath);
+
+        // A fresh view-model, as after closing and opening the program: the .rotula carries the original file and its fingerprint.
+        var again = Create();
+        Assert.True(again.LoadFile(rotulaPath));
+        string target = Path_("back.zpl");
+        _fake.SavePath = target;
+        again.SaveAsCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        Assert.Equal(originalBytes, File.ReadAllBytes(target));
+    }
+
+    [Fact]
+    public void Editing_after_reopening_a_rotula_makes_save_write_the_generated_zpl_again()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string zplPath = Path_("original.zpl");
+        string original = "^XA\r\n^CI28\r\n^PW800\r\n^FO10,10^A0N,30,30^FDHello   world^FS\r\n^XZ\r\n";
+        byte[] originalBytes = new UTF8Encoding(false).GetBytes(original);
+        File.WriteAllBytes(zplPath, originalBytes);
+        Assert.True(vm.LoadFile(zplPath));
+        string rotulaPath = Path_("shranjeno.rotula");
+        _fake.SavePath = rotulaPath;
+        vm.SaveAsCommand.Execute(null);
+
+        var again = Create();
+        Assert.True(again.LoadFile(rotulaPath));
+        again.Session.Edit("Undo.Property", d => ((TextElement)d.Elements.OfType<TextElement>().First(e => e.Text.Contains("Hello", StringComparison.Ordinal))).Text = "Changed");
+        string target = Path_("back.zpl");
+        _fake.SavePath = target;
+        again.SaveAsCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        Assert.Contains("Changed", File.ReadAllText(target), StringComparison.Ordinal);
+        Assert.NotEqual(originalBytes, File.ReadAllBytes(target));
+    }
+    [Fact]
     public void Editing_an_opened_zpl_makes_save_write_the_generated_zpl_again()
     {
         _fake.Settings.Current.ZplTemplateVariables = true;

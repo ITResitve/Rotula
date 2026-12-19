@@ -15,9 +15,9 @@ command by `tests/Rotula.Tests/ZplCatalogTests.cs`; this page records the result
 
 | Status | Commands | Probes passed | Probes failed |
 |---|---:|---:|---:|
-| Supported | 75 | 75 | 0 |
+| Supported | 78 | 78 | 0 |
 | Passthrough | 30 | 30 | 0 |
-| Planned | 5 | 5 | 0 |
+| Planned | 2 | 2 | 0 |
 | Out of scope | 112 | 112 | 0 |
 | **All** | **222** | **222** | **0** |
 
@@ -39,9 +39,9 @@ models and firmware differ, and some commands are kept for the printer without b
 
 | Command | Name | Status | Probe | Result |
 |---|---|---|---|---|
-| `^CC` | Change the command prefix | Planned | `^CC` | Kept verbatim, written back, noticed |
-| `^CD` | Change the delimiter | Planned | `^CD` | Kept verbatim, written back, noticed |
-| `^CT` | Change the tilde prefix | Planned | `^CT` | Kept verbatim, written back, noticed |
+| `^CC` | Change the command prefix | Supported | `^CC!!CC^` | Interpreted, generated, stable |
+| `^CD` | Change the delimiter | Supported | `^CD;^CD,` | Interpreted, generated, stable |
+| `^CT` | Change the tilde prefix | Supported | `^CT!^CT~` | Interpreted, generated, stable |
 | `^LH` | Label home | Supported | `^LH20,10` | Interpreted, generated, stable |
 | `^LL` | Label length | Supported | `^LL1200` | Interpreted, generated, stable |
 | `^LR` | Reverse all fields | Supported | `^LRY^FO20,20^GB100,50,50^FS^FO30,30^A0N,30,30^FDHi^FS` | Interpreted, generated, stable |

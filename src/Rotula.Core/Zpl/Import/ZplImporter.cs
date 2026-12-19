@@ -59,6 +59,7 @@ internal sealed partial class ZplImporter
         public string? SerialValue;
         /// <summary>True when ^LRY was in force as the field started: the field prints reversed as if it had ^FR.</summary>
         public bool LabelReverse;
+        public char CommandPrefix = '^', ControlPrefix = '~', Delimiter = ',';
         /// <summary>The first option command that only some fields understand, for the "not applicable" warning.</summary>
         public string? OptionCommand;
     }
@@ -97,6 +98,9 @@ internal sealed partial class ZplImporter
     private ZplEncoding? _enc;
     private bool _fieldDecodeFailed;
     private bool _labelReverse; // ^LRY: every following field prints reversed, until ^LRN
+    private char _commandPrefix = '^'; // ^CC
+    private char _controlPrefix = '~'; // ^CT
+    private char _delimiter = ',';    // ^CD
     private readonly List<(int Position, StoredGraphic Graphic)> _stored = new(); // ~DG / ~DY downloads in file order
     private long _storedBytes;
     private const long MaxStoredBytes = 16L * 1024 * 1024;
@@ -192,10 +196,13 @@ internal sealed partial class ZplImporter
         int n = _s.Length, i = 0;
         while (i < n)
         {
-            if (_s[i] is not ('^' or '~'))
+            // The active prefixes can change while the file is read (^CC, ^CT), so they are read again for every command.
+            char commandPrefix = _commandPrefix;
+            char controlPrefix = _controlPrefix;
+            if (_s[i] != commandPrefix && _s[i] != controlPrefix)
             {
                 int j = i;
-                while (j < n && _s[j] is not ('^' or '~')) j++;
+                while (j < n && _s[j] != commandPrefix && _s[j] != controlPrefix) j++;
                 if (!string.IsNullOrWhiteSpace(_s[i..j]))
                     Warn("Import.Text.Stray", i, null, null, Shorten(_s[i..j].Trim()));
                 i = j;
@@ -205,7 +212,7 @@ internal sealed partial class ZplImporter
             int start = i;
             char prefix = _s[i++];
             string name;
-            if (prefix == '^' && i < n && (_s[i] == 'A' || _s[i] == 'a'))
+            if (prefix == commandPrefix && i < n && (_s[i] == 'A' || _s[i] == 'a'))
             {
                 // ^A is one letter; the font id that follows is a parameter, not part of the name.
                 name = "A";
@@ -214,12 +221,22 @@ internal sealed partial class ZplImporter
             else
             {
                 int nameStart = i;
-                while (i < n && i - nameStart < 2 && _s[i] is not ('^' or '~')) i++;
+                while (i < n && i - nameStart < 2 && _s[i] != commandPrefix && _s[i] != controlPrefix) i++;
                 name = _s[nameStart..i].ToUpperInvariant();
             }
 
+            if (name is "CC" or "CD" or "CT")
+            {
+                // These three take exactly one character: the new prefix or delimiter. Reading just that character lets the
+                // very next character already be read with the new state (for example ^CC!!CC^ changes the prefix and back).
+                int one = i;
+                if (i < n) i++;
+                yield return new ZplCommand(prefix, name, _s[one..i], start, i);
+                continue;
+            }
+
             int p = i;
-            while (i < n && _s[i] is not ('^' or '~')) i++;
+            while (i < n && _s[i] != commandPrefix && _s[i] != controlPrefix) i++;
             string parameters = _s[p..i].TrimEnd('\r', '\n');
             yield return new ZplCommand(prefix, name, parameters, start, i);
         }
@@ -324,7 +341,13 @@ internal sealed partial class ZplImporter
 
     private void Handle(ZplCommand c)
     {
-        if (c.Prefix == '~')
+        // Context commands are read with whichever prefix was active when their own first character was seen.
+        if (c.Name is "CC" or "CD" or "CT")
+        {
+            HandleContext(c);
+            return;
+        }
+        if (c.Prefix == _controlPrefix)
         {
             if (c.Name is "DG" or "DY" && TryStoreDownload(c)) return;
             // Other tilde commands are immediate printer actions (status, feed, fonts); none is a label element.
@@ -530,7 +553,7 @@ internal sealed partial class ZplImporter
                 break;
             case "FX":
                 // A comment: harmless, but kept so the author's notes survive a round trip.
-                AddElement(d, new RawZplElement { Zpl = _s[c.Start..c.End].Trim() + "^FS" }, c.Start);
+                AddElement(d, new RawZplElement { Zpl = CanonicalRaw(_s[c.Start..c.End].Trim(), _commandPrefix, _controlPrefix, _delimiter) + "^FS" }, c.Start);
                 break;
 
             // ---- graphics
@@ -546,7 +569,7 @@ internal sealed partial class ZplImporter
             case "GF":
                 RequireField(d, c);
                 _f.GraphicCommand = "GF";
-                _f.GraphicRawParams = c.Params;
+                _f.GraphicRawParams = CanonicalParameters("GF", c.Params, _delimiter);
                 break;
 
             // ---- barcodes
@@ -593,7 +616,67 @@ internal sealed partial class ZplImporter
 
     // ---- small helpers ---------------------------------------------------------------------
 
-    private static string[] SplitParams(string text) => text.Split(',');
+    /// <summary>
+    /// Applies a change of the command prefix (^CC), the delimiter (^CD) or the control prefix (^CT). From here on the file
+    /// is read with the new character. Nothing is added to the label: the generator always writes the standard characters,
+    /// which says the same in the standard form (an untouched file is still saved byte for byte).
+    /// </summary>
+    private void HandleContext(ZplCommand c)
+    {
+        char chosen = c.Params.Length > 0 ? c.Params[0] : '\0';
+        char newCommand = c.Name == "CC" ? chosen : _commandPrefix;
+        char newControl = c.Name == "CT" ? chosen : _controlPrefix;
+        char newDelimiter = c.Name == "CD" ? chosen : _delimiter;
+        // A character cannot be two things at once: a prefix that is also the other prefix or the delimiter makes the rest
+        // of the file ambiguous. Such a command (or one without a usable character) is kept untouched, as before.
+        if (chosen < '!' || chosen > '~' || newCommand == newControl || newDelimiter == newCommand || newDelimiter == newControl)
+        {
+            AddRawStandalone(EnsureDoc(c), c, "Import.Command.Unknown", c.Display);
+            return;
+        }
+        _commandPrefix = newCommand;
+        _controlPrefix = newControl;
+        _delimiter = newDelimiter;
+    }
+
+    private string[] SplitParams(string text) => text.Split(_delimiter);
+
+    /// <summary>Parameters of a command that is not a data field: a changed delimiter becomes the standard comma.</summary>
+    private static string CanonicalParameters(string name, string parameters, char delimiter) =>
+        delimiter == ',' || name is "FD" or "FV" or "FX" ? parameters : parameters.Replace(delimiter, ',');
+
+    /// <summary>
+    /// Rewrites a raw ZPL slice that was read while the command prefix, control prefix or delimiter was changed back to the
+    /// standard ^, ~ and comma. The generator always writes the standard characters, so a kept block must use them too.
+    /// Literal data after ^FD/^FV and a ^FX comment keep their text; only a prefix character ends a field, so any prefix
+    /// character in the slice is a command start and can be rewritten safely.
+    /// </summary>
+    private static string CanonicalRaw(string text, char commandPrefix, char controlPrefix, char delimiter)
+    {
+        if (commandPrefix == '^' && controlPrefix == '~' && delimiter == ',') return text;
+        var sb = new StringBuilder(text.Length);
+        int i = 0, n = text.Length;
+        while (i < n)
+        {
+            char ch = text[i];
+            if (ch != commandPrefix && ch != controlPrefix) { sb.Append(ch); i++; continue; }
+            bool isCommandPrefix = ch == commandPrefix;
+            int nameStart = ++i;
+            string name;
+            if (isCommandPrefix && i < n && (text[i] == 'A' || text[i] == 'a')) name = "A";
+            else
+            {
+                while (i < n && i - nameStart < 2 && text[i] != commandPrefix && text[i] != controlPrefix) i++;
+                name = text[nameStart..i].ToUpperInvariant();
+            }
+            int p = i;
+            while (i < n && text[i] != commandPrefix && text[i] != controlPrefix) i++;
+            string parameters = text[p..i];
+            sb.Append(isCommandPrefix ? '^' : '~').Append(text[nameStart..p]);
+            sb.Append(name is "FD" or "FV" or "FX" || delimiter == ',' ? parameters : parameters.Replace(delimiter, ','));
+        }
+        return sb.ToString();
+    }
 
     private static string? Opt(string[] p, int i) => i < p.Length && p[i].Trim() is { Length: > 0 } s ? s : null;
 
@@ -630,12 +713,12 @@ internal sealed partial class ZplImporter
     {
         if (_f.Open) return;
         // Field data without a preceding ^FO: ZPL continues from the last position.
-        _f = new Field { Open = true, StartOffset = c.Start, EndOffset = c.End, StartPosition = c.Start, X = _lastX, Y = _lastY, LabelReverse = _labelReverse };
+        _f = new Field { Open = true, StartOffset = c.Start, EndOffset = c.End, StartPosition = c.Start, X = _lastX, Y = _lastY, LabelReverse = _labelReverse, CommandPrefix = _commandPrefix, ControlPrefix = _controlPrefix, Delimiter = _delimiter };
     }
 
     private void AddRawStandalone(DocCtx d, ZplCommand c, string? warningKey, string? warningArg, bool visual = false)
     {
-        var raw = new RawZplElement { Zpl = _s[c.Start..c.End].Trim(), IsVisual = visual, Name = null };
+        var raw = new RawZplElement { Zpl = CanonicalRaw(_s[c.Start..c.End].Trim(), _commandPrefix, _controlPrefix, _delimiter), IsVisual = visual, Name = null };
         AddElement(d, raw, c.Start);
         WarnIfNonAscii(raw, c.Start);
         if (warningKey is not null) Warn(warningKey, c.Start, c.Display, raw.Id, warningArg ?? c.Display);
@@ -868,7 +951,7 @@ internal sealed partial class ZplImporter
         if (c.Name == "DG")
         {
             // ~DGd:o.x,t,w,data: the data may itself contain commas (compression), so only the first three are separators.
-            head = c.Params.Split(',', 4);
+            head = c.Params.Split(_delimiter, 4);
             if (head.Length < 4) { Warn("Import.Graphic.Invalid", c.Start, c.Display, null, "0"); return false; }
             path = head[0].Trim();
             data = head[3];
@@ -882,7 +965,7 @@ internal sealed partial class ZplImporter
         else
         {
             // ~DYd:f,b,x,t,w,data with b = A (hex or Z64 text) and x = G (.GRF bitmap) is the same download as ~DG.
-            head = c.Params.Split(',', 6);
+            head = c.Params.Split(_delimiter, 6);
             if (head.Length < 6 || head[1].Trim().ToUpperInvariant() != "A" || head[2].Trim().ToUpperInvariant() is not ("G" or "B")) return false;
             path = head[0].Trim();
             data = head[5];
@@ -942,7 +1025,7 @@ internal sealed partial class ZplImporter
         var kind = c.Name == "FT" ? FieldOriginKind.Typeset : FieldOriginKind.Origin;
         int x = Int(p, 0, c, scale: true) ?? _lastX;
         int y = Int(p, 1, c, scale: true) ?? _lastY;
-        _f = new Field { Open = true, Kind = kind, X = x, Y = y, StartOffset = c.Start, EndOffset = c.End, StartPosition = c.Start, LabelReverse = _labelReverse };
+        _f = new Field { Open = true, Kind = kind, X = x, Y = y, StartOffset = c.Start, EndOffset = c.End, StartPosition = c.Start, LabelReverse = _labelReverse, CommandPrefix = _commandPrefix, ControlPrefix = _controlPrefix, Delimiter = _delimiter };
     }
 
     /// <summary>
@@ -1115,6 +1198,7 @@ internal sealed partial class ZplImporter
     {
         int end = terminator?.End ?? f.EndOffset;
         string text = _s[f.StartOffset..Math.Max(f.StartOffset, Math.Min(end, _s.Length))].Trim();
+        text = CanonicalRaw(text, f.CommandPrefix, f.ControlPrefix, f.Delimiter);
         if (terminator is null && !text.EndsWith("^FS", StringComparison.OrdinalIgnoreCase)) text += "^FS";
         if (f.LabelReverse && !f.Reverse)
         {
@@ -1318,12 +1402,13 @@ internal sealed partial class ZplImporter
 
     private RecallPlaceholderElement MakeRecall(string command, string parameters, bool asField)
     {
-        string reference = parameters.Split(',')[0].Trim();
+        string canonical = CanonicalParameters(command, parameters, _delimiter);
+        string reference = canonical.Split(',')[0].Trim();
         return new RecallPlaceholderElement
         {
             Command = command,
             Reference = reference,
-            Zpl = "^" + command + parameters,
+            Zpl = "^" + command + canonical,
             EmitAsField = asField,
         };
     }

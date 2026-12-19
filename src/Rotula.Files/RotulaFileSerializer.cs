@@ -32,7 +32,11 @@ public sealed class RotulaFileException : Exception
 /// <param name="Document">The label.</param>
 /// <param name="Merge">Data-merge settings, or null.</param>
 /// <param name="Sheet">The sheet layout chosen for the label sheets export, or null when the file has none.</param>
-public sealed record RotulaFileContent(LabelDocument Document, DataMergeSettings? Merge, Rotula.Core.Sheets.SheetSettings? Sheet = null);
+/// <param name="SourceZpl">The original ZPL file as Base64, or null when the label was not opened from one or has been edited since.</param>
+/// <param name="SourceZplFingerprint">Base64 SHA-256 of the template ZPL the design generated when the source was stored, or null.</param>
+/// <param name="SourceZplTemplateMode">True when the ZPL template option was on when the source was stored.</param>
+public sealed record RotulaFileContent(LabelDocument Document, DataMergeSettings? Merge, Rotula.Core.Sheets.SheetSettings? Sheet = null,
+    string? SourceZpl = null, string? SourceZplFingerprint = null, bool SourceZplTemplateMode = true);
 
 /// <summary>
 /// Reads and writes the versioned .rotula JSON format and converts between the Core model and the file DTOs.
@@ -93,8 +97,15 @@ public static class RotulaFileSerializer
     /// </summary>
     public const int RelativePositionFormatVersion = 11;
 
+    /// <summary>
+    /// Version 12: adds "sourceZpl" (the original ZPL file as Base64), its fingerprint and the template mode it was opened with,
+    /// so an untouched imported label is saved back byte for byte even after it was stored as .rotula and opened again.
+    /// Older builds would drop the source and could not write the file back exactly, so they must refuse the file.
+    /// </summary>
+    public const int ZplSourceFormatVersion = 12;
+
     /// <summary>The newest format version this build can read. Files are written with the lowest version that can hold their content.</summary>
-    public const int CurrentFormatVersion = RelativePositionFormatVersion;
+    public const int CurrentFormatVersion = ZplSourceFormatVersion;
 
     /// <summary>Longest element id accepted as an anchor reference (ids are 32-character GUIDs; hand-written ones are short words).</summary>
     private const int MaxReferenceIdLength = 64;
@@ -139,7 +150,11 @@ public static class RotulaFileSerializer
     /// <param name="document">The label.</param>
     /// <param name="merge">Data-merge settings to store, or null/empty for none.</param>
     /// <param name="sheet">The sheet layout to remember, or null for none. It does not change the format version (older builds ignore it).</param>
-    public static string Serialize(LabelDocument document, DataMergeSettings? merge = null, Rotula.Core.Sheets.SheetSettings? sheet = null)
+    /// <param name="sourceZpl">The original ZPL file as Base64, or null. When given, the file is stamped format version 12.</param>
+    /// <param name="sourceZplFingerprint">Base64 SHA-256 of the template ZPL the design generates, to check the source again after reopening.</param>
+    /// <param name="sourceZplTemplateMode">True when the ZPL template option was on when the source was stored.</param>
+    public static string Serialize(LabelDocument document, DataMergeSettings? merge = null, Rotula.Core.Sheets.SheetSettings? sheet = null,
+        string? sourceZpl = null, string? sourceZplFingerprint = null, bool sourceZplTemplateMode = true)
     {
         var dto = ToDto(document);
         if (sheet is not null) dto.Sheet = SheetSettingsMapper.ToDto(sheet);
@@ -174,6 +189,14 @@ public static class RotulaFileSerializer
         // An older build would take the offset of an anchored object for an absolute position and print it elsewhere, so it must refuse the file.
         if (dto.Elements.Any(e => e.Anchor is not null))
             dto.FormatVersion = Math.Max(dto.FormatVersion, RelativePositionFormatVersion);
+        // The original ZPL bytes are only kept while the label is untouched; they make an exact save possible after reopening.
+        if (sourceZpl is not null)
+        {
+            dto.SourceZpl = sourceZpl;
+            dto.SourceZplFingerprint = sourceZplFingerprint;
+            dto.SourceZplTemplateMode = sourceZplTemplateMode;
+            dto.FormatVersion = Math.Max(dto.FormatVersion, ZplSourceFormatVersion);
+        }
         return JsonSerializer.Serialize(dto, Options);
     }
 
@@ -226,7 +249,7 @@ public static class RotulaFileSerializer
         try
         {
             var merge = dto.Merge is null ? null : MergeSettingsMapper.FromDto(dto.Merge);
-            return new RotulaFileContent(FromDto(dto), merge, SheetSettingsMapper.FromDto(dto.Sheet));
+            return new RotulaFileContent(FromDto(dto), merge, SheetSettingsMapper.FromDto(dto.Sheet), dto.SourceZpl, dto.SourceZplFingerprint, dto.SourceZplTemplateMode ?? true);
         }
         catch (Exception ex) when (ex is ArgumentException or FormatException or InvalidOperationException or OverflowException or NullReferenceException)
         {
@@ -235,9 +258,10 @@ public static class RotulaFileSerializer
     }
 
     /// <summary>Writes a document to a file (UTF-8 without BOM). A temp file is written first so a failed save never destroys the previous version.</summary>
-    public static void Save(LabelDocument document, string path, DataMergeSettings? merge = null, Rotula.Core.Sheets.SheetSettings? sheet = null)
+    public static void Save(LabelDocument document, string path, DataMergeSettings? merge = null, Rotula.Core.Sheets.SheetSettings? sheet = null,
+        string? sourceZpl = null, string? sourceZplFingerprint = null, bool sourceZplTemplateMode = true)
     {
-        string json = Serialize(document, merge, sheet);
+        string json = Serialize(document, merge, sheet, sourceZpl, sourceZplFingerprint, sourceZplTemplateMode);
         string? folder = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
         string temp = path + ".tmp";

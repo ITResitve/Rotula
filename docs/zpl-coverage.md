@@ -12,15 +12,15 @@ deterministic (the same label and data always give byte-identical ZPL) and pure 
 
 | Status | Commands |
 |---|---:|
-| Supported | 75 |
+| Supported | 78 |
 | Passthrough | 30 |
-| Planned | 5 |
+| Planned | 2 |
 | Out of scope | 112 |
 | **All** | **222** |
 
 | Group | Supported | Passthrough | Planned | Out of scope | All |
 |---|---:|---:|---:|---:|---:|
-| Layout & flow | 12 | 0 | 3 | 0 | 15 |
+| Layout & flow | 15 | 0 | 0 | 0 | 15 |
 | Fields | 16 | 2 | 0 | 0 | 18 |
 | Text & fonts | 4 | 8 | 0 | 0 | 12 |
 | Graphics | 6 | 0 | 0 | 0 | 6 |
@@ -73,9 +73,9 @@ Nothing is silently dropped.
 
 | Command | Name | Status | Generate | Read | Preview | What it does |
 |---|---|---|:---:|:---:|:---:|---|
-| `^CC / ~CC` | Change the command prefix | Planned | No | No | No | Replaces the caret that starts every command with another character. Files that change the prefix are misread from that point on, because Rotula always looks for the default characters. The command is kept, but what follows it is not understood. |
-| `^CD / ~CD` | Change the delimiter | Planned | No | No | No | Replaces the comma that separates command parameters with another character. Files that change the delimiter are misread from that point on: parameters are always split at commas. |
-| `^CT / ~CT` | Change the tilde prefix | Planned | No | No | No | Replaces the tilde that starts the immediate commands with another character. Files that change it are misread from that point on. |
+| `^CC / ~CC` | Change the command prefix | Supported | No | Yes | No | Replaces the caret that starts every command with another character. The parser follows the new command prefix from this point on. The generator writes the standard prefixes, so an edited label does not need this command. |
+| `^CD / ~CD` | Change the delimiter | Supported | No | Yes | No | Replaces the comma that separates command parameters with another character. The parser splits parameters at the new delimiter from this point on. The generator writes the standard comma, so an edited label does not need this command. |
+| `^CT / ~CT` | Change the tilde prefix | Supported | No | Yes | No | Replaces the tilde that starts the immediate commands with another character. The parser follows the new control prefix from this point on. The generator writes the standard tilde, so an edited label does not need this command. |
 | `^LH` | Label home | Supported | Yes | Yes | Exact | Moves the zero point of all positions by a fixed offset from the top-left corner of the label. |
 | `^LL` | Label length | Supported | Yes | Yes | Exact | Sets the length of the label in dots. |
 | `^LR` | Reverse all fields | Supported | No | Yes | Exact | Prints every field that follows as white on black or black on white, as if each had its own reverse switch. Imported as a reverse flag on each field that follows, so the label prints the same; Rotula writes the flag per field, not ^LR. |

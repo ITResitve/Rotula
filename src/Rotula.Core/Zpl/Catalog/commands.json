@@ -23,14 +23,14 @@
       "prefixes": "^~",
       "name": "Change the command prefix",
       "group": "Layout & flow",
-      "status": "Planned",
+      "status": "Supported",
       "reason": null,
       "generator": false,
-      "parser": false,
+      "parser": true,
       "preview": "NotPreviewed",
       "summary": "Replaces the caret that starts every command with another character.",
-      "example": "",
-      "notes": "Files that change the prefix are misread from that point on, because Rotula always looks for the default characters. The command is kept, but what follows it is not understood."
+      "example": "^CC!!CC^",
+      "notes": "The parser follows the new command prefix from this point on. The generator writes the standard prefixes, so an edited label does not need this command."
     },
     {
       "id": "^CD",
@@ -38,14 +38,14 @@
       "prefixes": "^~",
       "name": "Change the delimiter",
       "group": "Layout & flow",
-      "status": "Planned",
+      "status": "Supported",
       "reason": null,
       "generator": false,
-      "parser": false,
+      "parser": true,
       "preview": "NotPreviewed",
       "summary": "Replaces the comma that separates command parameters with another character.",
-      "example": "",
-      "notes": "Files that change the delimiter are misread from that point on: parameters are always split at commas."
+      "example": "^CD;^CD,",
+      "notes": "The parser splits parameters at the new delimiter from this point on. The generator writes the standard comma, so an edited label does not need this command."
     },
     {
       "id": "^CT",
@@ -53,14 +53,14 @@
       "prefixes": "^~",
       "name": "Change the tilde prefix",
       "group": "Layout & flow",
-      "status": "Planned",
+      "status": "Supported",
       "reason": null,
       "generator": false,
-      "parser": false,
+      "parser": true,
       "preview": "NotPreviewed",
       "summary": "Replaces the tilde that starts the immediate commands with another character.",
-      "example": "",
-      "notes": "Files that change it are misread from that point on."
+      "example": "^CT!^CT~",
+      "notes": "The parser follows the new control prefix from this point on. The generator writes the standard tilde, so an edited label does not need this command."
     },
     {
       "id": "^LH",

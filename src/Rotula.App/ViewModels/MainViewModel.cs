@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -967,6 +969,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var content = RotulaFileSerializer.LoadFile(path);
             OpenDocument(content.Document, path, merge: content.Merge, sheet: content.Sheet);
+            RestoreSourceZpl(content);
             // The label remembers where its data came from; read it again now so the canvas shows real values, not empty fields. The
             // same checks as the Reload buttons apply (local drive, read-only guard, saved connection by name).
             DataReload = ReloadRememberedDataQuietlyAsync(path);
@@ -1020,9 +1023,11 @@ public sealed partial class MainViewModel : ObservableObject
     {
         // A .zpl name means "write this label as ZPL": the file then is the label's own file, so Ctrl+S keeps writing it as ZPL.
         if (IsZplPath(path)) return SaveZplTo(path);
+        string? sourceZpl = SourceZplBase64();
         try
         {
-            RotulaFileSerializer.Save(Session.Document, path, Data.ToSettings(), LabelSheet);
+            RotulaFileSerializer.Save(Session.Document, path, Data.ToSettings(), LabelSheet,
+                sourceZpl, sourceZpl is null ? null : SourceZplFingerprint(), _zplSourceTemplateMode);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -1046,10 +1051,10 @@ public sealed partial class MainViewModel : ObservableObject
         if (!CheckNoErrors(zpl)) return false;
         try
         {
-            if (_zplSourceBytes is { } source && _zplSourceTemplateMode == UseZplTemplateVariables && Session.Undo.StateToken == 0)
+            if (HasExactSource)
             {
                 // Nothing was edited since the file was opened: write the original bytes, not a normalised rendering.
-                File.WriteAllBytes(path, source);
+                File.WriteAllBytes(path, _zplSourceBytes!);
             }
             else
             {
@@ -1072,6 +1077,42 @@ public sealed partial class MainViewModel : ObservableObject
     private ZplGenerationResult ZplForFile() => UseZplTemplateVariables
         ? ZplGenerator.GenerateTemplate(Session.Document, null, Variables.TextRasterizer)
         : _zplResult ?? ZplGenerator.Generate(Session.Document, null, Variables.TextRasterizer);
+
+    /// <summary>
+    /// True while the original bytes of the opened .zpl are still exactly what Save should write: no edit since the file was
+    /// loaded and the ZPL template option is still the one it was opened with. After reopening a saved .rotula the stored
+    /// original counts again only when the design still generates the same template (checked by its fingerprint).
+    /// </summary>
+    private bool HasExactSource =>
+        _zplSourceBytes is not null && _zplSourceTemplateMode == UseZplTemplateVariables && Session.Undo.StateToken == 0;
+
+    private string? SourceZplBase64() => HasExactSource ? Convert.ToBase64String(_zplSourceBytes!) : null;
+
+    /// <summary>Base64 SHA-256 of the template ZPL the design generates; null when it does not generate cleanly.</summary>
+    private string? SourceZplFingerprint()
+    {
+        var generated = ZplGenerator.GenerateTemplate(Session.Document, null, Variables.TextRasterizer);
+        return generated.HasErrors ? null : Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(generated.Zpl)));
+    }
+
+    /// <summary>Takes the original ZPL back from a .rotula, but only when the design still generates exactly what was stored with it.</summary>
+    private void RestoreSourceZpl(RotulaFileContent content)
+    {
+        if (content.SourceZpl is not { Length: > 0 } source || content.SourceZplTemplateMode != UseZplTemplateVariables) return;
+        try
+        {
+            byte[] bytes = Convert.FromBase64String(source);
+            if (content.SourceZplFingerprint is { } expected && expected == SourceZplFingerprint())
+            {
+                _zplSourceBytes = bytes;
+                _zplSourceTemplateMode = content.SourceZplTemplateMode;
+            }
+        }
+        catch (FormatException)
+        {
+            // A damaged source is ignored; the design itself still opens.
+        }
+    }
 
     /// <summary>
     /// Brings back the opened label's data and keeps the label "clean": reading data again is not an edit, so the title must not show

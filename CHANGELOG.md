@@ -13,6 +13,8 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - **ZPL conformance (P0)**: a new generated [ZPL conformance report](docs/zpl-conformance.md) records a live probe of every one of the 222 catalogue commands through the real parser and generator (75 interpreted and round-tripped, 147 kept verbatim; 0 failed). New tests read every shipped ZPL fixture back after generating it, fuzz the reader and writer with deterministic token soup, random bytes and mutated files, and 	ools/gen-zpl-coverage now refreshes both ZPL pages. Opening a .zpl file with the template option on and saving it without edits writes the original bytes back exactly (line endings, comments and formatting stay as they were).
 
+- **ZPL context commands**: `^CC`, `^CD` and `^CT` (change the command prefix, parameter delimiter and control prefix) are now read: everything after them is parsed with the new character, and an edited label is generated in the standard form. A command that would make the characters ambiguous is kept verbatim as before. `.rotula` files (format version 12) can now carry the original ZPL file together with a fingerprint, so an unchanged label opened from `.zpl`, saved as `.rotula`, reopened and saved as `.zpl` writes the original bytes back exactly.
+
 ## [0.4.0] - 2026-11-10
 
 ### Added

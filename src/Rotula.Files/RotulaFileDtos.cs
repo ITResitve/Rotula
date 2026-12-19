@@ -33,6 +33,21 @@ public sealed class RotulaFileDto
     /// <summary>The sheet layout of the label sheets export (optional, no version change: older builds ignore it).</summary>
     [JsonPropertyOrder(5)]
     public SheetDto? Sheet { get; set; }
+
+    /// <summary>
+    /// The original ZPL file this label was opened from, as Base64 (format version 12 and later). Present only while the design
+    /// still generates exactly the ZPL that was saved with it, so an untouched label can be written back byte for byte.
+    /// </summary>
+    [JsonPropertyOrder(6)]
+    public string? SourceZpl { get; set; }
+
+    /// <summary>Base64 SHA-256 of the ZPL the design generated when the source was remembered; absent in older files.</summary>
+    [JsonPropertyOrder(7)]
+    public string? SourceZplFingerprint { get; set; }
+
+    /// <summary>True when the ZPL template option was on when the source was remembered.</summary>
+    [JsonPropertyOrder(8)]
+    public bool? SourceZplTemplateMode { get; set; }
 }
 
 /// <summary>A length with its unit.</summary>

@@ -51,11 +51,11 @@ public class ZplConformanceTests
     }
 
     [Fact]
-    public void The_planned_commands_are_still_accounted_for()
+    public void The_remaining_planned_commands_are_still_accounted_for()
     {
-        // The five commands that are recorded as Planned are probed like the rest: they must survive verbatim today.
+        // The two commands still recorded as Planned are probed like the rest: they must survive verbatim today.
         var planned = ZplConformanceReport.ProbeAll().Where(r => r.Status == ZplCommandStatus.Planned).ToList();
-        Assert.Equal(new[] { "^CC", "^CD", "^CT", "^DF", "^XF" }, planned.Select(r => r.Id).OrderBy(id => id, StringComparer.Ordinal));
+        Assert.Equal(new[] { "^DF", "^XF" }, planned.Select(r => r.Id).OrderBy(id => id, StringComparer.Ordinal));
         Assert.All(planned, r => Assert.True(r.Passed));
     }
 }
