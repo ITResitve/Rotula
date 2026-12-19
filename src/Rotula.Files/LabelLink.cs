@@ -77,7 +77,7 @@ public sealed record LabelLink(bool IsRemote, string Location)
 }
 
 /// <summary>
-/// Downloads a label from a web address for opening in the editor. The file goes to <c>%LocalAppData%\Rotula\links</c>
+/// Downloads a label from a web address for opening in the editor. The file goes to <c>%AppData%\Rotula\links</c>
 /// under a safe name (a hash of the address keeps two links with the same file name apart); the format is recognised from
 /// the first non-blank character: a JSON object is a .rotula, anything else is treated as ZPL.
 /// </summary>
@@ -97,7 +97,7 @@ public static class LabelLinkFetcher
 
     /// <summary>Folder in which downloaded labels are kept.</summary>
     public static string DefaultFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rotula", "links");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Rotula", "links");
 
     /// <summary>Downloads the label and returns the path of the saved file.</summary>
     /// <param name="url">The absolute http(s) address.</param>
