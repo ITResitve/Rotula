@@ -1,3 +1,4 @@
+using System.Text;
 using Rotula.App.Localization;
 using Rotula.App.Services;
 using Rotula.App.ViewModels;
@@ -143,5 +144,47 @@ public class AppZplFileTests : IDisposable
         Assert.Contains("{{PREVZEM}}", File.ReadAllText(_fake.ExportPath!), StringComparison.Ordinal);
         // An export is not the label's own file.
         Assert.NotEqual(_fake.ExportPath, vm.FilePath);
+    }
+
+    [Fact]
+    public void Saving_an_unedited_opened_zpl_writes_the_original_bytes_back_exactly()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string path = Path_("original.zpl");
+        string original = "^XA\r\n^CI28\r\n^FX rocno urejen komentar\r\n^PW800\r\n^FO10,10^A0N,30,30^FDHello   world^FS\r\n^FO10,60^BY2,2,80^BCN,80,Y,N,N^FD123456^FS\r\n^XZ\r\n";
+        byte[] originalBytes = new UTF8Encoding(false).GetBytes(original);
+        File.WriteAllBytes(path, originalBytes);
+
+        Assert.True(vm.LoadFile(path));
+        Assert.False(vm.Session.IsDirty);
+        // The generated ZPL is normalised, so writing it would not give the file back as it was.
+        Assert.NotEqual(original, vm.ZplText);
+
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        Assert.Equal(originalBytes, File.ReadAllBytes(path));
+        Assert.False(vm.Session.IsDirty);
+    }
+
+    [Fact]
+    public void Editing_an_opened_zpl_makes_save_write_the_generated_zpl_again()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string path = Path_("original.zpl");
+        string original = "^XA\r\n^CI28\r\n^FX rocno urejen komentar\r\n^FO10,10^A0N,30,30^FDHello   world^FS\r\n^XZ\r\n";
+        byte[] originalBytes = new UTF8Encoding(false).GetBytes(original);
+        File.WriteAllBytes(path, originalBytes);
+
+        Assert.True(vm.LoadFile(path));
+        vm.Session.Edit("Undo.Property", d => ((TextElement)d.Elements.OfType<TextElement>().First(e => e.Text.Contains("Hello", StringComparison.Ordinal))).Text = "Changed");
+        Assert.True(vm.Session.IsDirty);
+
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        string saved = File.ReadAllText(path);
+        Assert.Contains("Changed", saved, StringComparison.Ordinal);
+        Assert.NotEqual(originalBytes, File.ReadAllBytes(path));
     }
 }

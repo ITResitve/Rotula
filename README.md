@@ -633,7 +633,7 @@ flowchart LR
 | `src/Rotula.App` | The WPF application |
 | `tests/` | xUnit tests and the golden ZPL fixtures |
 | `packaging/` | Installer script, MSI project, Group Policy templates and winget manifest templates |
-| `docs/` | [ZPL coverage](docs/zpl-coverage.md), [stock catalogue](docs/stock-catalog.md), [database providers](docs/data-providers.md), [MCP server](docs/mcp.md), [printing](docs/printing.md), [releasing](docs/releasing.md), [design decisions](docs/decisions.md) |
+| `docs/` | [ZPL coverage](docs/zpl-coverage.md), [ZPL conformance](docs/zpl-conformance.md), [stock catalogue](docs/stock-catalog.md), [database providers](docs/data-providers.md), [MCP server](docs/mcp.md), [printing](docs/printing.md), [releasing](docs/releasing.md), [design decisions](docs/decisions.md) |
 
 ---
 

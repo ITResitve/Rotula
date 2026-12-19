@@ -1,7 +1,8 @@
 using System.Text;
 using Rotula.Core.Zpl.Catalog;
 
-// Rewrites docs/zpl-coverage.md from the command catalogue (src/Rotula.Core/Zpl/Catalog/commands.json).
+// Rewrites docs/zpl-coverage.md and docs/zpl-conformance.md from the command catalogue
+// (src/Rotula.Core/Zpl/Catalog/commands.json) and the real parser/generator.
 // It needs no arguments: it finds the repository by looking for Rotula.sln, starting at the current folder and then at the program.
 string? root = FindRoot(Directory.GetCurrentDirectory()) ?? FindRoot(AppContext.BaseDirectory);
 if (root is null)
@@ -10,20 +11,29 @@ if (root is null)
     return 1;
 }
 
-string target = Path.Combine(root, "docs", "zpl-coverage.md");
-string text = ZplCoverageReport.Render();
-string? current = File.Exists(target) ? File.ReadAllText(target, Encoding.UTF8).Replace("\r\n", "\n", StringComparison.Ordinal) : null;
-if (current == text)
-{
-    Console.WriteLine("docs/zpl-coverage.md is already up to date.");
-    return 0;
-}
-
-Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-// LF endings and no byte order mark, so the file is identical on every machine and the staleness test compares like with like.
-File.WriteAllText(target, text, new UTF8Encoding(false));
-Console.WriteLine("Wrote " + target + " (" + ZplCommandCatalog.All.Count + " commands).");
+int changed = 0;
+changed += WriteIfChanged(Path.Combine(root, "docs", "zpl-coverage.md"), ZplCoverageReport.Render());
+changed += WriteIfChanged(Path.Combine(root, "docs", "zpl-conformance.md"), ZplConformanceReport.Render());
+int failures = ZplConformanceReport.FailureCount();
+Console.WriteLine($"Probed {ZplCommandCatalog.All.Count} commands: {failures} failed.");
+if (failures > 0) Console.WriteLine("Some probes failed: fix them before committing the conformance page.");
 return 0;
+
+int WriteIfChanged(string target, string text)
+{
+    string? current = File.Exists(target) ? File.ReadAllText(target, Encoding.UTF8).Replace("\r\n", "\n", StringComparison.Ordinal) : null;
+    if (current == text)
+    {
+        Console.WriteLine(Path.GetFileName(target) + " is already up to date.");
+        return 0;
+    }
+
+    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+    // LF endings and no byte order mark, so the file is identical on every machine and the staleness test compares like with like.
+    File.WriteAllText(target, text, new UTF8Encoding(false));
+    Console.WriteLine("Wrote " + target + ".");
+    return 1;
+}
 
 static string? FindRoot(string start)
 {

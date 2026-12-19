@@ -11,6 +11,8 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **German**: the whole interface is now also available in German (View > Language > Deutsch; the Language policy accepts `de`, and the print engine and REST server speak it too).
 - **Croatian, Bosnian and Serbian**: the whole interface is now also available in Croatian (Hrvatski), Bosnian (Bosanski) and Serbian (Srpski, Latin script); the Language policy accepts `hr`, `bs` and `sr`, and the print engine and REST server speak them too.
 
+- **ZPL conformance (P0)**: a new generated [ZPL conformance report](docs/zpl-conformance.md) records a live probe of every one of the 222 catalogue commands through the real parser and generator (75 interpreted and round-tripped, 147 kept verbatim; 0 failed). New tests read every shipped ZPL fixture back after generating it, fuzz the reader and writer with deterministic token soup, random bytes and mutated files, and 	ools/gen-zpl-coverage now refreshes both ZPL pages. Opening a .zpl file with the template option on and saving it without edits writes the original bytes back exactly (line endings, comments and formatting stay as they were).
+
 ## [0.4.0] - 2026-11-10
 
 ### Added

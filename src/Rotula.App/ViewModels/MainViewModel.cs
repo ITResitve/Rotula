@@ -546,6 +546,11 @@ public sealed partial class MainViewModel : ObservableObject
     // The design generated with its sample values: used for export and for the "has errors" gate.
     private ZplGenerationResult? _zplResult;
 
+    // Bytes of the .zpl file this design was opened from. While the design is untouched and the ZPL template option is
+    // still the one it was opened with, Save writes these bytes back exactly (no re-normalisation of the file).
+    private byte[]? _zplSourceBytes;
+    private bool _zplSourceTemplateMode;
+
     private void OnDocumentChanged()
     {
         // The data binding must see the new document first, so the preview data below already matches it.
@@ -983,6 +988,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OpenDocument(LabelDocument doc, string? path, bool markDirty = false, DataMergeSettings? merge = null, SheetSettings? sheet = null)
     {
+        _zplSourceBytes = null;
         // The sheet layout belongs to the label, like its data settings.
         LabelSheet = sheet;
         // Data settings are replaced first: the loaded data belonged to the previous label, and only the settings are kept per file.
@@ -1040,7 +1046,15 @@ public sealed partial class MainViewModel : ObservableObject
         if (!CheckNoErrors(zpl)) return false;
         try
         {
-            LabelExporter.SaveZpl(zpl.GetZplOrThrow(), path);
+            if (_zplSourceBytes is { } source && _zplSourceTemplateMode == UseZplTemplateVariables && Session.Undo.StateToken == 0)
+            {
+                // Nothing was edited since the file was opened: write the original bytes, not a normalised rendering.
+                File.WriteAllBytes(path, source);
+            }
+            else
+            {
+                LabelExporter.SaveZpl(zpl.GetZplOrThrow(), path);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -1224,6 +1238,13 @@ public sealed partial class MainViewModel : ObservableObject
             return false;
         }
         OpenDocument(result.Document, asFile ? path : null, markDirty: !asFile);
+        if (asFile && UseZplTemplateVariables)
+        {
+            // With the template option on the file keeps its placeholders; with it off the placeholders are resolved
+            // for printing, so the original file is no longer what saving would write.
+            _zplSourceBytes = zpl;
+            _zplSourceTemplateMode = true;
+        }
         StatusMessage = Loc.Get(asFile ? "Status.Opened" : "Status.Imported", Path.GetFileName(path));
         var notes = new List<string>(result.Warnings);
         // What the placeholders became: the operator is asked for these when the label is printed, and Save writes them back. Only the prompts
