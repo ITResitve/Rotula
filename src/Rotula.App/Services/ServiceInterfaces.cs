@@ -1,5 +1,6 @@
 using Rotula.Core.Imaging;
 using Rotula.Core.Model;
+using Rotula.Core.Zpl.Import;
 
 namespace Rotula.App.Services;
 
@@ -108,11 +109,12 @@ public interface INewLabelDialogService
 /// <param name="Document">The imported design, or null when the import failed.</param>
 /// <param name="MessageKey">Resource key of the explanation shown on failure (null on success).</param>
 /// <param name="Warnings">Plain-language notes about parts that could not be imported.</param>
-public sealed record ZplImportResult(LabelDocument? Document, string? MessageKey, IReadOnlyList<string> Warnings)
+public sealed record ZplImportResult(LabelDocument? Document, string? MessageKey, IReadOnlyList<string> Warnings,
+    IReadOnlyList<ZplElementSpan>? Spans = null)
 {
     /// <summary>A successful import.</summary>
-    public static ZplImportResult Success(LabelDocument document, IReadOnlyList<string>? warnings = null) =>
-        new(document, null, warnings ?? Array.Empty<string>());
+    public static ZplImportResult Success(LabelDocument document, IReadOnlyList<string>? warnings = null, IReadOnlyList<ZplElementSpan>? spans = null) =>
+        new(document, null, warnings ?? Array.Empty<string>(), spans);
 
     /// <summary>A failed import.</summary>
     public static ZplImportResult Failure(string messageKey) => new(null, messageKey, Array.Empty<string>());

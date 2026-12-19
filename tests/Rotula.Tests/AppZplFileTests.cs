@@ -238,4 +238,121 @@ public class AppZplFileTests : IDisposable
         Assert.Contains("Changed", saved, StringComparison.Ordinal);
         Assert.NotEqual(originalBytes, File.ReadAllBytes(path));
     }
+
+    [Fact]
+    public void Editing_one_element_keeps_the_rest_of_the_file_exactly_as_it_was()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string path = Path_("orig.zpl");
+        string original = "^XA\r\n^CI28\r\n^FX keep this comment\r\n^PW800\r\n^FO10,10^A0N,30,30^fdHello^fs\r\n^FO10,100^A0N,30,30^fdWorld^fs\r\n^ZZ keep me\r\n^XZ\r\n";
+        File.WriteAllBytes(path, new UTF8Encoding(false).GetBytes(original));
+        Assert.True(vm.LoadFile(path));
+
+        vm.Session.Edit("Undo.Property", d => ((TextElement)d.Elements.OfType<TextElement>().First(e => e.Text == "Hello")).Text = "Changed");
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        string saved = File.ReadAllText(path);
+
+        // The edited element's block was replaced...
+        Assert.Contains("^FDChanged^FS", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("^FDHello^FS", saved, StringComparison.Ordinal);
+        // ...and everything else is still the original text: the untouched lower-case field, the comment and the unknown command.
+        Assert.Contains("^FO10,100^A0N,30,30^fdWorld^fs", saved, StringComparison.Ordinal);
+        Assert.Contains("^FX keep this comment", saved, StringComparison.Ordinal);
+        Assert.Contains("^ZZ keep me", saved, StringComparison.Ordinal);
+        Assert.Contains("\r\n", saved, StringComparison.Ordinal);
+        Assert.StartsWith("^XA\r\n^CI28\r\n", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_minimal_patch_is_still_a_valid_label_and_further_edits_patch_the_original_again()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string path = Path_("orig.zpl");
+        string original = "^XA\r\n^CI28\r\n^PW800\r\n^FO10,10^A0N,30,30^fdHello^fs\r\n^FO10,100^A0N,30,30^fdWorld^fs\r\n^XZ\r\n";
+        File.WriteAllBytes(path, new UTF8Encoding(false).GetBytes(original));
+        Assert.True(vm.LoadFile(path));
+
+        vm.Session.Edit("Undo.Property", d => ((TextElement)d.Elements.OfType<TextElement>().First(e => e.Text == "Hello")).Text = "One");
+        vm.SaveCommand.Execute(null);
+        Assert.Contains("^FDOne^FS", File.ReadAllText(path), StringComparison.Ordinal);
+
+        vm.Session.Edit("Undo.Property", d => ((TextElement)d.Elements.OfType<TextElement>().First(e => e.Text == "Hello" || e.Text == "One")).Text = "Two");
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        string saved = File.ReadAllText(path);
+        Assert.Contains("^FDTwo^FS", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("^FDOne^FS", saved, StringComparison.Ordinal);
+        Assert.Contains("^fdWorld^fs", saved, StringComparison.Ordinal);
+        Assert.StartsWith("^XA\r\n^CI28\r\n", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Deleting_an_element_removes_only_its_block()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string path = Path_("orig.zpl");
+        string original = "^XA\r\n^CI28\r\n^PW800\r\n^FO10,10^A0N,30,30^FDHello^FS\r\n^FO10,100^A0N,30,30^fdWorld^fs\r\n^XZ\r\n";
+        File.WriteAllBytes(path, new UTF8Encoding(false).GetBytes(original));
+        Assert.True(vm.LoadFile(path));
+
+        vm.Session.Edit("Undo.Property", d => d.Elements.Remove(d.Elements.OfType<TextElement>().First(e => e.Text == "Hello")));
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        string saved = File.ReadAllText(path);
+        Assert.DoesNotContain("Hello", saved, StringComparison.Ordinal);
+        Assert.Contains("^FO10,100^A0N,30,30^fdWorld^fs", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Adding_an_element_falls_back_to_a_whole_generated_label()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string path = Path_("orig.zpl");
+        string original = "^XA\r\n^CI28\r\n^PW800\r\n^FO10,10^A0N,30,30^fdHello^fs\r\n^XZ\r\n";
+        File.WriteAllBytes(path, new UTF8Encoding(false).GetBytes(original));
+        Assert.True(vm.LoadFile(path));
+
+        vm.Session.Edit("Undo.Property", d => d.Elements.Add(new TextElement { X = 10, Y = 80, Text = "New", FontId = '0', FontHeight = 30, FontWidth = 30 }));
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        string saved = File.ReadAllText(path);
+        Assert.Contains("New", saved, StringComparison.Ordinal);
+        // Not a patch: the standard generated form is written (upper-case commands, LF line endings).
+        Assert.Contains("^FDHello^FS", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r\n", saved, StringComparison.Ordinal);
+    }
+
+
+    [Fact]
+    public void Editing_after_reopening_a_rotula_still_patches_only_the_changed_element()
+    {
+        _fake.Settings.Current.ZplTemplateVariables = true;
+        var vm = Create();
+        string zplPath = Path_("original.zpl");
+        string original = "^XA\r\n^CI28\r\n^PW800\r\n^FO10,10^A0N,30,30^fdHello^fs\r\n^FO10,100^A0N,30,30^fdWorld^fs\r\n^XZ\r\n";
+        File.WriteAllBytes(zplPath, new UTF8Encoding(false).GetBytes(original));
+        Assert.True(vm.LoadFile(zplPath));
+        string rotulaPath = Path_("saved.rotula");
+        _fake.SavePath = rotulaPath;
+        vm.SaveAsCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+
+        var again = Create();
+        Assert.True(again.LoadFile(rotulaPath));
+        again.Session.Edit("Undo.Property", d => ((TextElement)d.Elements.OfType<TextElement>().First(e => e.Text == "Hello")).Text = "Changed");
+        string target = Path_("back.zpl");
+        _fake.SavePath = target;
+        again.SaveAsCommand.Execute(null);
+        Assert.Empty(_fake.Errors);
+        string saved = File.ReadAllText(target);
+        Assert.Contains("^FDChanged^FS", saved, StringComparison.Ordinal);
+        Assert.Contains("^fdWorld^fs", saved, StringComparison.Ordinal);
+        Assert.StartsWith("^XA\r\n^CI28\r\n", saved, StringComparison.Ordinal);
+    }
+
 }

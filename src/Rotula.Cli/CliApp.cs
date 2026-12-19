@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using Rotula.Core.Merge;
+using Rotula.Core.Zpl;
+using Rotula.Core.Zpl.Import;
 using Rotula.Core.Variables.Counters;
 using Rotula.Engine;
 using Rotula.Files.Policy;
@@ -94,6 +96,7 @@ internal static class CliApp
         if (line.Has("help") || line.Command is "" or "help")
         {
             host.Out.WriteLine(text.Get("Engine.Cli.Help", Version()));
+            host.Out.WriteLine(ZplUsage);
             return ExitCodes.Ok;
         }
 
@@ -105,6 +108,7 @@ internal static class CliApp
                 "status" => await StatusAsync(line, host, text, ct).ConfigureAwait(false),
                 "printers" => await PrintersAsync(line, host, text, ct).ConfigureAwait(false),
                 "new-key" => NewKey(line, host, text),
+                "zpl" => await ZplAsync(line, host, text, ct).ConfigureAwait(false),
                 "serve" => await ServeAsync(line, host, text, args, ct).ConfigureAwait(false),
                 _ => Usage(host, text, "Engine.Cli.UnknownCommand", line.Command),
             };
@@ -303,6 +307,156 @@ internal static class CliApp
         if (line.Values("urls") is { Count: > 0 } urls) settings = settings with { Urls = urls.SelectMany(u => u.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList() };
         var engine = new PrintEngine(host.Print, host.Counters(line.Value("counter-file") ?? settings.CounterFile), host.Rasterizer);
         return await host.Serve(loaded with { Settings = settings }, engine, EngineText.For(settings.Language), host.Policy, args, ct).ConfigureAwait(false);
+    }
+
+    // ---- zpl (inspect, validate, roundtrip, diff) ------------------------------------------------------------------------
+
+    private const string ZplUsage =
+        "usage: rotula zpl inspect FILE | validate FILE | roundtrip FILE [--template] [--output FILE] | diff FILE FILE  [--json]";
+
+    private static bool IsZplProblem(ZplImportWarning w) =>
+        w.KeptAsRaw || w.MessageKey.Contains("Invalid", StringComparison.Ordinal) || w.MessageKey.Contains("OutOfRange", StringComparison.Ordinal)
+        || w.MessageKey.Contains("Internal", StringComparison.Ordinal) || w.MessageKey.EndsWith("MissingEnd", StringComparison.Ordinal);
+
+    private static int ZplReadFailed(CliHost host, string path, Exception ex)
+    {
+        host.Error.WriteLine("Cannot read " + path + ": " + ex.Message);
+        return ExitCodes.Failed;
+    }
+
+    private static async Task<int> ZplAsync(CommandLine line, CliHost host, EngineText text, CancellationToken ct)
+    {
+        if (line.Positionals.Count == 0) { host.Error.WriteLine(ZplUsage); return ExitCodes.Usage; }
+        string sub = line.Positionals[0].ToLowerInvariant();
+        var files = line.Positionals.Skip(1).ToList();
+        switch (sub)
+        {
+            case "inspect":
+            case "validate": return ZplInspect(line, host, text, files, validate: sub == "validate");
+            case "roundtrip": return await ZplRoundTripAsync(line, host, text, files, ct).ConfigureAwait(false);
+            case "diff": return ZplDiff(line, host, files);
+            default: host.Error.WriteLine(ZplUsage); return ExitCodes.Usage;
+        }
+    }
+
+    private static int ZplInspect(CommandLine line, CliHost host, EngineText text, List<string> files, bool validate)
+    {
+        if (files.Count != 1) { host.Error.WriteLine(ZplUsage); return ExitCodes.Usage; }
+        string path = files[0];
+        byte[] bytes;
+        try { bytes = File.ReadAllBytes(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return ZplReadFailed(host, path, ex); }
+        var result = ZplParser.Parse(bytes);
+        bool valid = !result.Warnings.Any(IsZplProblem);
+        if (line.Has("json"))
+        {
+            var notices = result.Warnings.Select(w => new Dictionary<string, object?>
+            {
+                ["line"] = w.Line, ["column"] = w.Column, ["command"] = w.Command, ["key"] = w.MessageKey,
+                ["args"] = w.Args, ["problem"] = IsZplProblem(w), ["text"] = text.Describe(w.ToValidationIssue()),
+            }).ToList();
+            object payload = validate
+                ? new Dictionary<string, object?> { ["file"] = path, ["valid"] = valid, ["notices"] = notices }
+                : new Dictionary<string, object?>
+                {
+                    ["file"] = path, ["labels"] = result.Documents.Count, ["elements"] = result.Documents.Sum(d => d.Elements.Count),
+                    ["width"] = result.Document.WidthDots, ["height"] = result.Document.HeightDots, ["encoding"] = result.Document.Encoding.CiCode, ["notices"] = notices,
+                };
+            host.Out.WriteLine(JsonSerializer.Serialize(payload, EngineJson.Indented));
+        }
+        else
+        {
+            host.Out.WriteLine(path);
+            if (!validate)
+            {
+                host.Out.WriteLine("  labels: " + result.Documents.Count);
+                host.Out.WriteLine("  elements: " + result.Documents.Sum(d => d.Elements.Count));
+                host.Out.WriteLine("  size: " + result.Document.WidthDots + " x " + result.Document.HeightDots + " dots");
+                host.Out.WriteLine("  encoding: ^CI" + result.Document.Encoding.CiCode);
+            }
+            host.Out.WriteLine("  notices: " + result.Warnings.Count + " (" + result.Warnings.Count(IsZplProblem) + " problem(s))");
+            foreach (var w in result.Warnings)
+                host.Out.WriteLine("  " + w.Line + ":" + w.Column + " " + text.Describe(w.ToValidationIssue()) + " [" + w.MessageKey + "]");
+        }
+        return validate && !valid ? ExitCodes.InvalidLabel : ExitCodes.Ok;
+    }
+
+    private static async Task<int> ZplRoundTripAsync(CommandLine line, CliHost host, EngineText text, List<string> files, CancellationToken ct)
+    {
+        if (files.Count != 1) { host.Error.WriteLine(ZplUsage); return ExitCodes.Usage; }
+        string path = files[0];
+        byte[] original;
+        try { original = File.ReadAllBytes(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return ZplReadFailed(host, path, ex); }
+        bool template = line.Has("template");
+        var first = ZplParser.Parse(original, new ZplParseOptions { TemplateVariables = template });
+        var generated = template ? ZplGenerator.GenerateTemplate(first.Document) : ZplGenerator.Generate(first.Document);
+        if (generated.HasErrors)
+        {
+            foreach (var issue in generated.Issues.Where(i => i.Severity == Rotula.Core.Validation.ValidationSeverity.Error))
+                host.Error.WriteLine(issue.MessageKey + (issue.Args.Count > 0 ? " " + string.Join(" ", issue.Args) : string.Empty));
+            return ExitCodes.InvalidLabel;
+        }
+        var second = ZplParser.Parse(System.Text.Encoding.UTF8.GetBytes(generated.Zpl), new ZplParseOptions { TemplateVariables = template });
+        var again = template ? ZplGenerator.GenerateTemplate(second.Document) : ZplGenerator.Generate(second.Document);
+        bool stable = !again.HasErrors && again.Zpl == generated.Zpl;
+        bool exact = original.AsSpan().SequenceEqual(System.Text.Encoding.UTF8.GetBytes(generated.Zpl));
+        string? output = line.Value("output");
+        if (output is not null)
+        {
+            try { await File.WriteAllTextAsync(output, generated.Zpl, new System.Text.UTF8Encoding(false), ct).ConfigureAwait(false); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return ZplReadFailed(host, output, ex); }
+        }
+        if (line.Has("json"))
+            host.Out.WriteLine(JsonSerializer.Serialize(new Dictionary<string, object?>
+            {
+                ["file"] = path, ["exact"] = exact, ["stable"] = stable, ["labels"] = first.Documents.Count,
+                ["elements"] = first.Documents.Sum(d => d.Elements.Count), ["notices"] = first.Warnings.Count, ["output"] = output,
+            }, EngineJson.Indented));
+        else
+        {
+            host.Out.WriteLine(path + ": exact=" + YN(exact) + " stable=" + YN(stable) + " labels=" + first.Documents.Count
+                + " elements=" + first.Documents.Sum(d => d.Elements.Count) + " notices=" + first.Warnings.Count);
+            if (output is not null) host.Out.WriteLine("output: " + output);
+        }
+        return stable ? ExitCodes.Ok : ExitCodes.InvalidLabel;
+    }
+
+    private static string YN(bool v) => v ? "yes" : "no";
+
+    private static int ZplDiff(CommandLine line, CliHost host, List<string> files)
+    {
+        if (files.Count != 2) { host.Error.WriteLine(ZplUsage); return ExitCodes.Usage; }
+        string[] a, b;
+        try
+        {
+            a = File.ReadAllText(files[0]).Replace("\r\n", "\n").Split('\n');
+            b = File.ReadAllText(files[1]).Replace("\r\n", "\n").Split('\n');
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return ZplReadFailed(host, files[0] + " / " + files[1], ex); }
+
+        // A common prefix and suffix are skipped by index; what stays in the middle is the difference. This is not an optimal
+        // line diff, but it is exact for the usual case (a few lines changed) and needs no memory proportional to both files.
+        int prefix = 0;
+        while (prefix < a.Length && prefix < b.Length && a[prefix] == b[prefix]) prefix++;
+        int suffix = 0;
+        while (suffix < a.Length - prefix && suffix < b.Length - prefix && a[a.Length - 1 - suffix] == b[b.Length - 1 - suffix]) suffix++;
+        int aEnd = a.Length - suffix, bEnd = b.Length - suffix;
+        bool same = prefix == a.Length && prefix == b.Length;
+        if (same)
+        {
+            host.Out.WriteLine("identical: " + files[0] + " = " + files[1]);
+            return ExitCodes.Ok;
+        }
+        host.Out.WriteLine("--- " + files[0]);
+        host.Out.WriteLine("+++ " + files[1]);
+        host.Out.WriteLine("@@ line " + (prefix + 1) + " @@");
+        const int Show = 60;
+        for (int i = prefix; i < Math.Min(aEnd, prefix + Show); i++) host.Out.WriteLine("-" + a[i]);
+        if (aEnd - prefix > Show) host.Out.WriteLine("-... " + (aEnd - prefix - Show) + " more line(s)");
+        for (int i = prefix; i < Math.Min(bEnd, prefix + Show); i++) host.Out.WriteLine("+" + b[i]);
+        if (bEnd - prefix > Show) host.Out.WriteLine("+... " + (bEnd - prefix - Show) + " more line(s)");
+        return ExitCodes.Failed;
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------

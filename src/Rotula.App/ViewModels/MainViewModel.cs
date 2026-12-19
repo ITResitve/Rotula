@@ -16,6 +16,7 @@ using Rotula.Core.Sheets;
 using Rotula.Core.Validation;
 using Rotula.Core.Variables;
 using Rotula.Core.Zpl;
+using Rotula.Core.Zpl.Import;
 using Rotula.Printing;
 using Rotula.Rendering.Export;
 using Rotula.Rendering.Input;
@@ -553,6 +554,11 @@ public sealed partial class MainViewModel : ObservableObject
     private byte[]? _zplSourceBytes;
     private bool _zplSourceTemplateMode;
 
+    // Where each element of the opened .zpl came from and the element ZPL it produced then, so an edited label can be
+    // saved as a minimal patch: only the block of a changed element is replaced, the rest of the file stays as it was.
+    private Dictionary<string, (int Start, int End)>? _zplSourceSpans;
+    private Dictionary<string, string?>? _zplSourceBaseline;
+
     private void OnDocumentChanged()
     {
         // The data binding must see the new document first, so the preview data below already matches it.
@@ -992,6 +998,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void OpenDocument(LabelDocument doc, string? path, bool markDirty = false, DataMergeSettings? merge = null, SheetSettings? sheet = null)
     {
         _zplSourceBytes = null;
+        _zplSourceSpans = null;
+        _zplSourceBaseline = null;
         // The sheet layout belongs to the label, like its data settings.
         LabelSheet = sheet;
         // Data settings are replaced first: the loaded data belonged to the previous label, and only the settings are kept per file.
@@ -1056,6 +1064,11 @@ public sealed partial class MainViewModel : ObservableObject
                 // Nothing was edited since the file was opened: write the original bytes, not a normalised rendering.
                 File.WriteAllBytes(path, _zplSourceBytes!);
             }
+            else if (TryMinimalPatch(zpl, out string patched))
+            {
+                // Only the blocks of the elements that changed are replaced; the rest of the file stays as it was.
+                File.WriteAllBytes(path, Encoding.Latin1.GetBytes(patched));
+            }
             else
             {
                 LabelExporter.SaveZpl(zpl.GetZplOrThrow(), path);
@@ -1095,6 +1108,96 @@ public sealed partial class MainViewModel : ObservableObject
         return generated.HasErrors ? null : Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(generated.Zpl)));
     }
 
+    /// <summary>
+    /// After the original ZPL was taken back from a .rotula: find the spans again by reading the source and pair them with
+    /// the elements of the opened design in order. The fingerprint already proved that the design still generates exactly
+    /// what was stored with the source; TryMinimalPatch checks the result again before it is written.
+    /// </summary>
+    private void RestorePatchState(LabelDocument doc)
+    {
+        _zplSourceSpans = null;
+        _zplSourceBaseline = null;
+        if (_zplSourceBytes is null) return;
+        var parsed = ZplParser.Parse(_zplSourceBytes, new ZplParseOptions { TemplateVariables = true });
+        var spans = parsed.SourceSpans.Where(s => s.DocumentIndex == 0).OrderBy(s => s.Start).ToList();
+        if (spans.Count != doc.Elements.Count || parsed.Document.Elements.Count != doc.Elements.Count) return;
+        var map = new Dictionary<string, (int Start, int End)>(StringComparer.Ordinal);
+        var baseline = new Dictionary<string, string?>(StringComparer.Ordinal);
+        for (int i = 0; i < doc.Elements.Count; i++)
+        {
+            map[doc.Elements[i].Id] = (spans[i].Start, spans[i].End);
+            baseline[doc.Elements[i].Id] = ZplGenerator.EmitField(doc, doc.Elements[i], Variables.TextRasterizer);
+        }
+        _zplSourceSpans = map;
+        _zplSourceBaseline = baseline;
+    }
+
+    /// <summary>
+    /// Remembers where each element came from and the element ZPL it generated at import, for the minimal patch.
+    /// Only the first label is patched; other labels of a multi-label file are left exactly as they are.
+    /// </summary>
+    private void CapturePatchState(IReadOnlyList<ZplElementSpan>? spans, LabelDocument doc)
+    {
+        _zplSourceSpans = null;
+        _zplSourceBaseline = null;
+        if (spans is null || spans.Count == 0) return;
+        var map = new Dictionary<string, (int Start, int End)>(StringComparer.Ordinal);
+        foreach (var span in spans)
+        {
+            if (span.DocumentIndex != 0 || span.End < span.Start) continue;
+            map[span.ElementId] = (span.Start, span.End);
+        }
+        if (map.Count == 0 || doc.Elements.Any(e => !map.ContainsKey(e.Id))) return;
+        var baseline = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var element in doc.Elements)
+            baseline[element.Id] = ZplGenerator.EmitField(doc, element, Variables.TextRasterizer);
+        _zplSourceSpans = map;
+        _zplSourceBaseline = baseline;
+    }
+
+    /// <summary>
+    /// Writes only the blocks of the elements that changed into the original file; unchanged elements, comments, unknown
+    /// commands and all formatting stay byte for byte. Returns false when that is not possible or not certainly correct
+    /// (a new element, an element that cannot be emitted, anchors, a different encoding ...): the caller then generates the
+    /// whole label in the usual way. The patched text is accepted only when it reads back as exactly the generated label.
+    /// </summary>
+    private bool TryMinimalPatch(ZplGenerationResult generated, out string patched)
+    {
+        patched = string.Empty;
+        if (!UseZplTemplateVariables || generated.HasErrors) return false;
+        if (_zplSourceBytes is null || _zplSourceSpans is null || _zplSourceBaseline is null) return false;
+        if (_zplSourceBytes.Length >= 2 && ((_zplSourceBytes[0] == 0xFF && _zplSourceBytes[1] == 0xFE) || (_zplSourceBytes[0] == 0xFE && _zplSourceBytes[1] == 0xFF))) return false;
+        var doc = Session.Document;
+        var elements = doc.Elements.ToDictionary(e => e.Id, StringComparer.Ordinal);
+        if (elements.Keys.Any(id => !_zplSourceSpans.ContainsKey(id))) return false; // a new element: regenerate
+
+        string text = Encoding.Latin1.GetString(_zplSourceBytes);
+        string bom = string.Empty;
+        if (text.StartsWith("\u00EF\u00BB\u00BF", StringComparison.Ordinal)) { bom = text[..3]; text = text[3..]; }
+        var sb = new StringBuilder(text.Length + 256);
+        int at = 0;
+        foreach (var (id, (start, end)) in _zplSourceSpans.OrderBy(kv => kv.Value.Start))
+        {
+            if (start < at || end < start || end > text.Length) return false;
+            sb.Append(text, at, start - at);
+            if (elements.TryGetValue(id, out var element))
+            {
+                string? current = ZplGenerator.EmitField(doc, element, Variables.TextRasterizer);
+                if (current is null || !_zplSourceBaseline.TryGetValue(id, out var baseline) || baseline is null) return false;
+                sb.Append(baseline == current ? text[start..end] : current);
+            }
+            // An element that is no longer in the design is left out: its block is the only thing removed.
+            at = end;
+        }
+        sb.Append(text, at, text.Length - at);
+        string candidate = bom + sb;
+        var reparsed = ZplParser.Parse(Encoding.Latin1.GetBytes(candidate), new ZplParseOptions { TemplateVariables = true });
+        var canonical = ZplGenerator.GenerateTemplate(reparsed.Document, null, Variables.TextRasterizer);
+        if (canonical.HasErrors || canonical.Zpl != generated.Zpl) return false;
+        patched = candidate;
+        return true;
+    }
+
     /// <summary>Takes the original ZPL back from a .rotula, but only when the design still generates exactly what was stored with it.</summary>
     private void RestoreSourceZpl(RotulaFileContent content)
     {
@@ -1106,6 +1209,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 _zplSourceBytes = bytes;
                 _zplSourceTemplateMode = content.SourceZplTemplateMode;
+                RestorePatchState(Session.Document);
             }
         }
         catch (FormatException)
@@ -1285,6 +1389,7 @@ public sealed partial class MainViewModel : ObservableObject
             // for printing, so the original file is no longer what saving would write.
             _zplSourceBytes = zpl;
             _zplSourceTemplateMode = true;
+            CapturePatchState(result.Spans, result.Document);
         }
         StatusMessage = Loc.Get(asFile ? "Status.Opened" : "Status.Imported", Path.GetFileName(path));
         var notes = new List<string>(result.Warnings);

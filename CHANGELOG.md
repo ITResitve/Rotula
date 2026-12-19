@@ -15,6 +15,9 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - **ZPL context commands**: `^CC`, `^CD` and `^CT` (change the command prefix, parameter delimiter and control prefix) are now read: everything after them is parsed with the new character, and an edited label is generated in the standard form. A command that would make the characters ambiguous is kept verbatim as before. `.rotula` files (format version 12) can now carry the original ZPL file together with a fingerprint, so an unchanged label opened from `.zpl`, saved as `.rotula`, reopened and saved as `.zpl` writes the original bytes back exactly.
 
+- **ZPL minimal patch**: editing an imported `.zpl` label and saving now replaces only the command block of each element that changed or was deleted. Unchanged elements keep their original text and letter case, and comments, unknown commands and formatting stay byte for byte. Adding an element, anchors, or any doubt about the result falls back to a normally generated label; the patched text is written only when it reads back as the same label as the generated one. Works right after opening the `.zpl` and after a `.rotula` round trip (the spans are found again from the stored original).
+- **`rotula zpl` commands**: `inspect` lists labels, elements and import notices, `validate` exits 3 when a command is not modelled or a parameter is invalid, `roundtrip` reads, generates and reads again (`--template` keeps placeholders, `--output` writes the generated ZPL) and `diff` compares two ZPL files line by line; `--json` gives machine-readable output.
+
 ## [0.4.0] - 2026-11-10
 
 ### Added

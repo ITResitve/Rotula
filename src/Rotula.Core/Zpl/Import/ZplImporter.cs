@@ -84,6 +84,7 @@ internal sealed partial class ZplImporter
     private readonly List<ZplImportWarning> _warnings = new();
     private readonly List<DocCtx> _docs = new();
     private readonly List<int> _lineStarts = new() { 0 };
+    private readonly List<ZplElementSpan> _spans = new();
 
     private DocCtx? _cur;
     private Field _f = new();
@@ -169,7 +170,7 @@ internal sealed partial class ZplImporter
         foreach (var pattern in patterns)
             Warn("Import.BarPattern.Detected", _docs[0].Positions.GetValueOrDefault(pattern.Bars[0].Id, -1), null, pattern.Bars[0].Id,
                 pattern.Bars.Count.ToString(CultureInfo.InvariantCulture), pattern.DecodedValue ?? string.Empty);
-        return new ZplParseResult(documents, _warnings.OrderBy(w => w.Position < 0 ? int.MaxValue : w.Position).ToList(), patterns);
+        return new ZplParseResult(documents, _warnings.OrderBy(w => w.Position < 0 ? int.MaxValue : w.Position).ToList(), patterns, _spans);
     }
 
     /// <summary>
@@ -553,7 +554,7 @@ internal sealed partial class ZplImporter
                 break;
             case "FX":
                 // A comment: harmless, but kept so the author's notes survive a round trip.
-                AddElement(d, new RawZplElement { Zpl = CanonicalRaw(_s[c.Start..c.End].Trim(), _commandPrefix, _controlPrefix, _delimiter) + "^FS" }, c.Start);
+                AddElement(d, new RawZplElement { Zpl = CanonicalRaw(_s[c.Start..c.End].Trim(), _commandPrefix, _controlPrefix, _delimiter) + "^FS" }, c.Start, c.End);
                 break;
 
             // ---- graphics
@@ -719,15 +720,16 @@ internal sealed partial class ZplImporter
     private void AddRawStandalone(DocCtx d, ZplCommand c, string? warningKey, string? warningArg, bool visual = false)
     {
         var raw = new RawZplElement { Zpl = CanonicalRaw(_s[c.Start..c.End].Trim(), _commandPrefix, _controlPrefix, _delimiter), IsVisual = visual, Name = null };
-        AddElement(d, raw, c.Start);
+        AddElement(d, raw, c.Start, c.End);
         WarnIfNonAscii(raw, c.Start);
         if (warningKey is not null) Warn(warningKey, c.Start, c.Display, raw.Id, warningArg ?? c.Display);
     }
 
-    private void AddElement(DocCtx d, LabelElement e, int position)
+    private void AddElement(DocCtx d, LabelElement e, int position, int end = -1)
     {
         d.Doc.Elements.Add(e);
         d.Positions[e.Id] = position;
+        _spans.Add(new ZplElementSpan(_docs.IndexOf(d), e.Id, position, end < 0 ? position : end));
         if (e is not RawZplElement { IsVisual: false }) d.Visual++;
     }
 
@@ -1077,7 +1079,7 @@ internal sealed partial class ZplImporter
         element.ReverseField = f.Reverse || f.LabelReverse;
         // A numbered field is the printer's way of saying "this data is filled in later", which is what a placeholder is here.
         if (element is FieldDataElement { FieldNumber: { } number, Serial: null } numbered) BindNumberedField(d, numbered, number);
-        AddElement(d, element, f.StartPosition);
+        AddElement(d, element, f.StartPosition, terminator?.End ?? f.EndOffset);
     }
 
     /// <summary>
@@ -1419,7 +1421,7 @@ internal sealed partial class ZplImporter
         var placeholder = MakeRecall(c.Name, c.Params.Trim(), asField: false);
         placeholder.X = _lastX;
         placeholder.Y = _lastY;
-        AddElement(d, placeholder, c.Start);
+        AddElement(d, placeholder, c.Start, c.End);
         Warn(c.Name == "IL" ? "Import.Recall.Image.Unavailable" : "Import.Recall.Format.Unavailable", c.Start, c.Display, placeholder.Id, placeholder.Reference);
     }
 

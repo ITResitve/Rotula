@@ -91,14 +91,19 @@ public sealed class ZplImportWarning
     public override string ToString() => $"{MessageKey}({string.Join(", ", Args)}) at {Line}:{Column}";
 }
 
+/// <summary>Where an element came from in the input: character offsets into the parsed text (bytes when bytes were parsed).</summary>
+public readonly record struct ZplElementSpan(int DocumentIndex, string ElementId, int Start, int End);
+
 /// <summary>Outcome of parsing ZPL. Parsing never throws; problems are listed in <see cref="Warnings"/>.</summary>
 public sealed class ZplParseResult
 {
-    internal ZplParseResult(IReadOnlyList<LabelDocument> documents, IReadOnlyList<ZplImportWarning> warnings, IReadOnlyList<BarPatternMatch> barPatterns)
+    internal ZplParseResult(IReadOnlyList<LabelDocument> documents, IReadOnlyList<ZplImportWarning> warnings, IReadOnlyList<BarPatternMatch> barPatterns,
+        IReadOnlyList<ZplElementSpan>? sourceSpans = null)
     {
         Documents = documents;
         Warnings = warnings;
         BarPatterns = barPatterns;
+        SourceSpans = sourceSpans ?? Array.Empty<ZplElementSpan>();
     }
 
     /// <summary>The first label of the file (an empty label when the input had none).</summary>
@@ -109,6 +114,12 @@ public sealed class ZplParseResult
 
     /// <summary>Everything that was kept raw, approximated or could not be resolved, in file order.</summary>
     public IReadOnlyList<ZplImportWarning> Warnings { get; }
+
+    /// <summary>
+    /// Where every element came from: its document, its id and the start/end offsets of the command block in the input.
+    /// Used for a minimal patch of an imported file: only the block of a changed element is replaced, everything else stays.
+    /// </summary>
+    public IReadOnlyList<ZplElementSpan> SourceSpans { get; }
 
     /// <summary>Barcodes drawn as bars in <see cref="Document"/>; use <see cref="BarPatternRecognizer"/> to convert them.</summary>
     public IReadOnlyList<BarPatternMatch> BarPatterns { get; }

@@ -16,7 +16,7 @@ internal sealed class CommandLine
     /// <summary>Switches, for every command.</summary>
     internal static readonly IReadOnlySet<string> Switches = new HashSet<string>(StringComparer.Ordinal)
     {
-        "json", "dry-run", "no-status", "no-verify", "help", "version", "init",
+        "json", "dry-run", "no-status", "no-verify", "help", "version", "init", "template",
     };
 
     private readonly Dictionary<string, List<string>> _values = new(StringComparer.Ordinal);

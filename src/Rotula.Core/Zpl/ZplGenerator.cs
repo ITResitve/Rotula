@@ -345,6 +345,24 @@ public static class ZplGenerator
         return new ZplGenerationResult(sb.ToString(), issues, format?.Fields);
     }
 
+    /// <summary>
+    /// The ZPL of one element exactly as <see cref="GenerateTemplate"/> writes it in this label: no label wrapper, no data
+    /// merged. Null when the element cannot be emitted (invalid value, or a label with anchors whose positions depend on the
+    /// printed data). Used by the minimal patch to compare and replace just the element that changed.
+    /// </summary>
+    /// <param name="doc">The label the element belongs to.</param>
+    /// <param name="element">The element to write.</param>
+    /// <param name="rasterizer">Draws text in Windows fonts; null when there are none.</param>
+    public static string? EmitField(LabelDocument doc, LabelElement element, ITextRasterizer? rasterizer = null)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        ArgumentNullException.ThrowIfNull(element);
+        if (AnchorResolver.HasAnchors(doc)) return null;
+        var issues = new List<ValidationIssue>();
+        string? field = EmitElement(doc, element, (element.X, element.Y), null, null, issues, rasterizer, format: null, keepPlaceholders: true);
+        return field is not null && issues.All(i => i.Severity != ValidationSeverity.Error) ? field : null;
+    }
+
     // ---- document / element validation ----------------------------------------------------
 
     private static void ValidateDocument(LabelDocument doc, int w, int h, List<ValidationIssue> issues)
