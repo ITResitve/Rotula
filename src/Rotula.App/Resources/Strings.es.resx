@@ -7173,4 +7173,22 @@ Hash que debe agregar a apiKeyHashes en el archivo de configuración: {1}</value
   <data name="Panel.ElementDefaults" xml:space="preserve">
     <value>Valores predeterminados</value>
   </data>
+  <data name="Link.Open.Title" xml:space="preserve">
+    <value>Enlace de Rotula</value>
+  </data>
+  <data name="Link.Open.Confirm" xml:space="preserve">
+    <value>¿Abrir esta etiqueta en Rotula? {0}</value>
+  </data>
+  <data name="Link.Open.Failed" xml:space="preserve">
+    <value>No se pudo cargar la etiqueta desde el enlace: {0}</value>
+  </data>
+  <data name="Link.Register.Done" xml:space="preserve">
+    <value>Rotula ahora abre los enlaces rotula: para esta cuenta de Windows.</value>
+  </data>
+  <data name="Link.Register.Failed" xml:space="preserve">
+    <value>No se pudo registrar el controlador de enlaces rotula:. {0}</value>
+  </data>
+  <data name="Link.Unregister.Done" xml:space="preserve">
+    <value>Rotula ya no abre los enlaces rotula: para esta cuenta de Windows.</value>
+  </data>
 </root>

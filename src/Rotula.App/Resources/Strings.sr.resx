@@ -7173,4 +7173,22 @@ Haš koji treba dodati u apiKeyHashes u datoteci podešavanja: {1}</value>
   <data name="Panel.ElementDefaults" xml:space="preserve">
     <value>Podrazumevane vrednosti</value>
   </data>
+  <data name="Link.Open.Title" xml:space="preserve">
+    <value>Rotula veza</value>
+  </data>
+  <data name="Link.Open.Confirm" xml:space="preserve">
+    <value>Otvori ovu etiketu u Rotuli? {0}</value>
+  </data>
+  <data name="Link.Open.Failed" xml:space="preserve">
+    <value>Etiketa se nije mogla učitati iz veze: {0}</value>
+  </data>
+  <data name="Link.Register.Done" xml:space="preserve">
+    <value>Rotula sada otvara rotula: veze za ovaj Windows nalog.</value>
+  </data>
+  <data name="Link.Register.Failed" xml:space="preserve">
+    <value>Nije moguće registrovati obrađivač veza rotula:. {0}</value>
+  </data>
+  <data name="Link.Unregister.Done" xml:space="preserve">
+    <value>Rotula više ne otvara rotula: veze za ovaj Windows nalog.</value>
+  </data>
 </root>

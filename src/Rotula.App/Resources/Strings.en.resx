@@ -7173,4 +7173,22 @@ Hash to add to apiKeyHashes in the settings file: {1}</value>
   <data name="Panel.ElementDefaults" xml:space="preserve">
     <value>Default values</value>
   </data>
+  <data name="Link.Open.Title" xml:space="preserve">
+    <value>Rotula link</value>
+  </data>
+  <data name="Link.Open.Confirm" xml:space="preserve">
+    <value>Open this label in Rotula? {0}</value>
+  </data>
+  <data name="Link.Open.Failed" xml:space="preserve">
+    <value>The label could not be loaded from the link: {0}</value>
+  </data>
+  <data name="Link.Register.Done" xml:space="preserve">
+    <value>Rotula now opens rotula: links for this Windows account.</value>
+  </data>
+  <data name="Link.Register.Failed" xml:space="preserve">
+    <value>The rotula: link handler could not be registered. {0}</value>
+  </data>
+  <data name="Link.Unregister.Done" xml:space="preserve">
+    <value>Rotula no longer opens rotula: links for this Windows account.</value>
+  </data>
 </root>

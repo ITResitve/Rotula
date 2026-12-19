@@ -72,6 +72,7 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 ; Checked by default: double-clicking a .rotula file should open it in Rotula. Users can untick it.
 Name: "associate"; Description: "Open .rotula label files with Rotula"; GroupDescription: "File associations:"
+Name: "links"; Description: "Open rotula:// label links from web pages in Rotula"; GroupDescription: "File associations:"
 
 [Files]
 Source: "{#SourceDir}\Rotula.App.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -104,6 +105,10 @@ Root: HKA; Subkey: "Software\Classes\.rotula"; ValueType: string; ValueName: "";
 Root: HKA; Subkey: "Software\Classes\Rotula.Label"; ValueType: string; ValueName: ""; ValueData: "Rotula label"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Rotula.Label\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Assets\rotula-document.ico"; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Rotula.Label\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Rotula.App.exe"" ""%1"""; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\rotula"; ValueType: string; ValueName: ""; ValueData: "URL:Rotula label link"; Flags: uninsdeletekey; Tasks: links
+Root: HKA; Subkey: "Software\Classes\rotula"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletevalue; Tasks: links
+Root: HKA; Subkey: "Software\Classes\rotula\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Assets\rotula-document.ico"; Tasks: links
+Root: HKA; Subkey: "Software\Classes\rotula\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Rotula.App.exe"" ""%1"""; Tasks: links
 
 [Icons]
 Name: "{autoprograms}\Rotula"; Filename: "{app}\Rotula.App.exe"

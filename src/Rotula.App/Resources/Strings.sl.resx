@@ -7173,4 +7173,22 @@ Zgoščena vrednost za apiKeyHashes v nastavitveni datoteki: {1}</value>
   <data name="Panel.ElementDefaults" xml:space="preserve">
     <value>Privzete vrednosti</value>
   </data>
+  <data name="Link.Open.Title" xml:space="preserve">
+    <value>Povezava Rotula</value>
+  </data>
+  <data name="Link.Open.Confirm" xml:space="preserve">
+    <value>Odprem etiketo iz povezave v Rotuli? {0}</value>
+  </data>
+  <data name="Link.Open.Failed" xml:space="preserve">
+    <value>Etikete iz povezave ni bilo mogoče naložiti: {0}</value>
+  </data>
+  <data name="Link.Register.Done" xml:space="preserve">
+    <value>Rotula zdaj odpira povezave rotula: v tej uporabniški računski skupini.</value>
+  </data>
+  <data name="Link.Register.Failed" xml:space="preserve">
+    <value>Povezave rotula: ni bilo mogoče registrirati. {0}</value>
+  </data>
+  <data name="Link.Unregister.Done" xml:space="preserve">
+    <value>Rotula povezav rotula: ne odpira več.</value>
+  </data>
 </root>

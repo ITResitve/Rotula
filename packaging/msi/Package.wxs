@@ -46,6 +46,7 @@
     <Feature Id="Main" Title="Rotula" Level="1">
       <ComponentGroupRef Id="ProgramFiles" />
       <ComponentRef Id="FileAssociation" />
+      <ComponentRef Id="LinkHandler" />
     </Feature>
 
     <ComponentGroup Id="ProgramFiles" Directory="INSTALLFOLDER">
@@ -100,6 +101,13 @@
       <RegistryValue Root="HKLM" Key="Software\Classes\Rotula.Label" Type="string" Value="Rotula label" />
       <RegistryValue Root="HKLM" Key="Software\Classes\Rotula.Label\DefaultIcon" Type="string" Value="[#DocumentIcon]" />
       <RegistryValue Root="HKLM" Key="Software\Classes\Rotula.Label\shell\open\command" Type="string" Value="&quot;[#RotulaAppExe]&quot; &quot;%1&quot;" />
+    </Component>
+    <!-- rotula:// links from web pages open in Rotula (same condition as the file association). -->
+    <Component Id="LinkHandler" Directory="INSTALLFOLDER" Condition="ASSOCIATE = &quot;1&quot;">
+      <RegistryValue Root="HKLM" Key="Software\Classes\rotula" Type="string" Value="URL:Rotula label link" KeyPath="yes" />
+      <RegistryValue Root="HKLM" Key="Software\Classes\rotula" Name="URL Protocol" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="Software\Classes\rotula\DefaultIcon" Type="string" Value="[#DocumentIcon]" />
+      <RegistryValue Root="HKLM" Key="Software\Classes\rotula\shell\open\command" Type="string" Value="&quot;[#RotulaAppExe]&quot; &quot;%1&quot;" />
     </Component>
   </Package>
 </Wix>

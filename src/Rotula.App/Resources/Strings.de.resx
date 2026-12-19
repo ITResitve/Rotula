@@ -7173,4 +7173,22 @@ Hash für apiKeyHashes in der Einstellungsdatei: {1}</value>
   <data name="Panel.ElementDefaults" xml:space="preserve">
     <value>Standardwerte</value>
   </data>
+  <data name="Link.Open.Title" xml:space="preserve">
+    <value>Rotula-Link</value>
+  </data>
+  <data name="Link.Open.Confirm" xml:space="preserve">
+    <value>Dieses Etikett in Rotula öffnen? {0}</value>
+  </data>
+  <data name="Link.Open.Failed" xml:space="preserve">
+    <value>Das Etikett konnte nicht über den Link geladen werden: {0}</value>
+  </data>
+  <data name="Link.Register.Done" xml:space="preserve">
+    <value>Rotula öffnet jetzt rotula:-Links für dieses Windows-Konto.</value>
+  </data>
+  <data name="Link.Register.Failed" xml:space="preserve">
+    <value>Der rotula:-Link-Handler konnte nicht registriert werden. {0}</value>
+  </data>
+  <data name="Link.Unregister.Done" xml:space="preserve">
+    <value>Rotula öffnet keine rotula:-Links mehr für dieses Windows-Konto.</value>
+  </data>
 </root>

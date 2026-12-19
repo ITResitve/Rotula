@@ -7173,4 +7173,22 @@ Hachage à ajouter dans apiKeyHashes du fichier de paramètres : {1}</value>
   <data name="Panel.ElementDefaults" xml:space="preserve">
     <value>Valeurs par défaut</value>
   </data>
+  <data name="Link.Open.Title" xml:space="preserve">
+    <value>Lien Rotula</value>
+  </data>
+  <data name="Link.Open.Confirm" xml:space="preserve">
+    <value>Ouvrir cette étiquette dans Rotula ? {0}</value>
+  </data>
+  <data name="Link.Open.Failed" xml:space="preserve">
+    <value>L’étiquette n’a pas pu être chargée depuis le lien : {0}</value>
+  </data>
+  <data name="Link.Register.Done" xml:space="preserve">
+    <value>Rotula gère désormais les liens du schéma rotula pour ce compte Windows.</value>
+  </data>
+  <data name="Link.Register.Failed" xml:space="preserve">
+    <value>Impossible d’enregistrer le gestionnaire de liens du schéma rotula. {0}</value>
+  </data>
+  <data name="Link.Unregister.Done" xml:space="preserve">
+    <value>Rotula ne gère plus les liens du schéma rotula pour ce compte Windows.</value>
+  </data>
 </root>

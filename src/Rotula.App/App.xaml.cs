@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -5,6 +6,7 @@ using System.Windows.Threading;
 using Rotula.App.Localization;
 using Rotula.App.Services;
 using Rotula.App.ViewModels;
+using Rotula.Files;
 
 namespace Rotula.App;
 
@@ -18,6 +20,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // --register-links / --unregister-links: make this copy of Rotula the handler of rotula: links for this user.
+        if (TryHandleLinkRegistration(e.Args)) return;
         // Tooltips appear after a short, comfortable pause (the attached property must be overridden once for all elements).
         ToolTipService.InitialShowDelayProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(450));
         ToolTipService.ShowDurationProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(12000));
@@ -63,14 +67,72 @@ public partial class App : Application
             _ = ShowPackNoticeAsync(packLoading, packOptions, vm);
             _ = CheckForUpdatesAsync(vm);
 
-            // Double-clicking a .rotula file starts the program with the path as its only argument.
-            if (e.Args.Length > 0 && File.Exists(e.Args[0])) vm.LoadFile(e.Args[0]);
+            // Double-clicking a .rotula file starts the program with the path as its only argument; a rotula: link or a
+            // web address of a label downloads the label first (see OpenStartupTargetAsync).
+            _ = OpenStartupTargetAsync(launch.Path, vm, services);
         }
         catch (Exception ex)
         {
             LogCrash(ex);
             ShowCrashMessage(Loc.Get("Crash.Startup", LogPath));
             Shutdown(1);
+        }
+    }
+
+    /// <summary>
+    /// Handles <c>--register-links</c> and <c>--unregister-links</c> before any window opens: they set or remove the
+    /// <c>rotula:</c> URL scheme in the current user's registry and say so. False when the program was started normally.
+    /// </summary>
+    private bool TryHandleLinkRegistration(string[] args)
+    {
+        string? option = args.FirstOrDefault(a =>
+            string.Equals(a, "--register-links", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "--unregister-links", StringComparison.OrdinalIgnoreCase));
+        if (option is null) return false;
+        try
+        {
+            if (option.EndsWith("unregister-links", StringComparison.OrdinalIgnoreCase))
+            {
+                RotulaLinkRegistration.Unregister();
+                MessageBox.Show(Loc.Get("Link.Unregister.Done"), "Rotula", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                string exe = Environment.ProcessPath ?? throw new InvalidOperationException("The executable path is unknown.");
+                RotulaLinkRegistration.Register(exe);
+                MessageBox.Show(Loc.Get("Link.Register.Done"), "Rotula", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or InvalidOperationException)
+        {
+            MessageBox.Show(Loc.Get("Link.Register.Failed", ex.Message), "Rotula", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        Shutdown(0);
+        return true;
+    }
+
+    /// <summary>
+    /// Opens what the program was started with: a label file as before, a <c>rotula://open?file=…</c> link, a
+    /// <c>rotula://open?url=…</c> link to a web server, or a plain http(s) address of a label. A web label asks first,
+    /// is downloaded to the local links folder and then opens in the editor like any other label.
+    /// </summary>
+    private static async Task OpenStartupTargetAsync(string? target, MainViewModel vm, MainServices services)
+    {
+        if (string.IsNullOrWhiteSpace(target)) return;
+        if (File.Exists(target)) { vm.LoadFile(target); return; }
+        if (!LabelLink.TryParseArgument(target, out LabelLink? link) || link is null) return;
+        try
+        {
+            string path = link.Location;
+            if (link.IsRemote)
+            {
+                if (!services.Messages.Confirm(Loc.Get("Link.Open.Title"), Loc.Get("Link.Open.Confirm", link.Location))) return;
+                path = await LabelLinkFetcher.DownloadAsync(link.Location).ConfigureAwait(true);
+            }
+            vm.LoadFile(path);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            services.Messages.ShowError(Loc.Get("Link.Open.Title"), Loc.Get("Link.Open.Failed", link.Location + " - " + ex.Message));
         }
     }
 
