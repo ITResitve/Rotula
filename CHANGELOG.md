@@ -20,6 +20,8 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - **Open a label from a web page (``rotula:`` links)**: a web page can link to a label with ``rotula://open?url=<URL-encoded address>`` (a .zpl or .rotula file on a web server: Rotula asks, downloads it and opens it in the editor) or ``rotula://open?file=<URL-encoded path>`` (a label on this computer or a share). A plain http(s) address of a label works as the program's first argument too. The Inno Setup installer has a new task for the scheme and the MSI installs it with its existing ASSOCIATE option; a portable copy registers it with ``Rotula.App.exe --register-links`` (``--unregister-links`` removes it). See [docs/web-links.md](docs/web-links.md).
 
+- **Barcode decode matrix**: every symbology whose preview Rotula draws itself was rendered at 203, 300 and 600 dpi in all four rotations and decoded with ZXing.Net — 15 symbologies × 12 combinations (Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, MSI, ITF, Codabar, GS1 DataBar, QR, Data Matrix, PDF417, Aztec); all 180 scans decode. Symbols without a preview encoder (MicroPDF417, Codablock, MaxiCode, TLC39, Code 49) stay placeholders. New font metric tests lock in linear scaling with the font height, monospace and proportional widths, bold, line spacing and DPI independence of dot-based text.
+
 ## [0.4.0] - 2026-11-10
 
 ### Added
