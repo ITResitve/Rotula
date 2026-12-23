@@ -325,7 +325,7 @@ public sealed class ElementBoundsCalculator
 
         try
         {
-            using var result = LabelRenderer.RenderBitmap(LabelDocumentAdapter.ToRenderLabel(temp, data));
+            using var result = LabelRenderer.RenderBitmap(LabelDocumentAdapter.ToRenderLabel(temp, data, showEmptyValues: true));
             var (x0, y0, x1, y1) = FindInk(result.Bitmap);
             if (x1 < x0) return (FallbackSize, FallbackSize, 0, e.OriginKind == FieldOriginKind.Typeset ? -FallbackSize : 0);
             return (x1 - x0 + 1, y1 - y0 + 1, x0 - ProbePad, y0 - ProbePad);

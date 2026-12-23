@@ -60,10 +60,10 @@ public sealed class PreviewCache : IDisposable
     /// </summary>
     public RenderLabel GetDesignLabel()
     {
-        if (!Core.Elements.ElementPrinting.AnyConditional(_session.Document)) return GetLabel();
         if (_designLabel is null || _designLabelRevision != _session.Revision)
         {
-            _designLabel = LabelDocumentAdapter.ToRenderLabel(_session.Document, Data, includeNonPrinting: true);
+            bool conditional = Core.Elements.ElementPrinting.AnyConditional(_session.Document);
+            _designLabel = LabelDocumentAdapter.ToRenderLabel(_session.Document, Data, includeNonPrinting: conditional, showEmptyValues: true);
             _designLabelRevision = _session.Revision;
         }
         return _designLabel;

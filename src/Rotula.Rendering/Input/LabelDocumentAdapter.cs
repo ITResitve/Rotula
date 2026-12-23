@@ -28,10 +28,10 @@ public static class LabelDocumentAdapter
     /// False (the default, used by every print and export) leaves out objects marked "do not print" and objects whose condition is false for
     /// <paramref name="data"/>. True keeps them, flagged <see cref="RenderElement.Dimmed"/>, for the designer's canvas.
     /// </param>
-    public static RenderLabel ToRenderLabel(LabelDocument doc, IReadOnlyDictionary<string, string>? data = null, bool includeNonPrinting = false)
+    public static RenderLabel ToRenderLabel(LabelDocument doc, IReadOnlyDictionary<string, string>? data = null, bool includeNonPrinting = false, bool showEmptyValues = false)
     {
         ArgumentNullException.ThrowIfNull(doc);
-        return Build(doc, ResolvePreviewData(doc, data), includeNonPrinting);
+        return Build(doc, ResolvePreviewData(doc, data), includeNonPrinting, showEmptyValues: showEmptyValues);
     }
 
     /// <summary>
@@ -63,7 +63,7 @@ public static class LabelDocumentAdapter
         return Build(doc, values, includeNonPrinting: false, leaveOut);
     }
 
-    private static RenderLabel Build(LabelDocument doc, IReadOnlyDictionary<string, string>? data, bool includeNonPrinting, Func<LabelElement, bool>? leaveOut = null)
+    private static RenderLabel Build(LabelDocument doc, IReadOnlyDictionary<string, string>? data, bool includeNonPrinting, Func<LabelElement, bool>? leaveOut = null, bool showEmptyValues = false)
     {
         int dpi = (int)doc.Dpi;
         int homeX = doc.Margins.Left.ToDots(doc.Dpi);
@@ -82,7 +82,7 @@ public static class LabelDocumentAdapter
             if (!printed && !includeNonPrinting) continue;
             // After the layout above, which saw every element: leaving one out here never moves the others.
             if (leaveOut?.Invoke(e) == true) continue;
-            var mapped = Map(doc, e, data, ignored);
+            var mapped = Map(doc, e, data, ignored, showEmptyValues);
             if (mapped is null) continue;
             var (x, y) = layout?.OriginOf(e) ?? (e.X, e.Y);
             // ^LS moves everything to the left, ^LT moves the whole format down (or up when negative).
@@ -218,7 +218,24 @@ public static class LabelDocumentAdapter
         }
     }
 
-    private static RenderElement? Map(LabelDocument doc, LabelElement e, IReadOnlyDictionary<string, string>? data, List<ValidationIssue> issues)
+    /// <summary>A hatched stand-in for a variable whose value is empty on the design canvas: caption is the template text.</summary>
+    private static RenderPlaceholder EmptyPlaceholder(LabelElement e, string template, double textHeight, bool typeset, double minWidth, double minHeight)
+    {
+        string caption = template.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ').Trim();
+        if (caption.Length == 0) caption = e.Name ?? string.Empty;
+        if (caption.Length > 40) caption = caption[..37] + "...";
+        double h = Math.Max(28, textHeight) + 8;
+        double w = Math.Max(70, caption.Length * Math.Max(8, textHeight * 0.62) + 18);
+        return new RenderPlaceholder
+        {
+            Caption = caption,
+            WidthDots = Math.Max(w, minWidth),
+            HeightDots = Math.Max(h, minHeight),
+            Typeset = typeset,
+        };
+    }
+
+    private static RenderElement? Map(LabelDocument doc, LabelElement e, IReadOnlyDictionary<string, string>? data, List<ValidationIssue> issues, bool showEmptyValues = false)
     {
         var rotation = ToRotation(e.Rotation ?? doc.DefaultRotation);
         bool typeset = e.OriginKind == FieldOriginKind.Typeset;
@@ -235,6 +252,15 @@ public static class LabelDocumentAdapter
                 // Outside a ^FB block the printer prints one line, so line breaks are treated as spaces.
                 if (t.Block is null)
                     text = text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+                if (text.Length == 0 && showEmptyValues && t.GetTemplate().Contains("{{", StringComparison.Ordinal))
+                {
+                    // Design canvas only: an empty value would draw nothing and leave nothing to click. A hatched box with the
+                    // template (the variable names) stands in for it; exports do not pass showEmptyValues and stay truthful.
+                    double placeholderHeight = t.Font is { IsWindows: true } emptyFont
+                        ? Core.Text.FontChoice.PointsToDots(emptyFont.PointSize, (int)doc.Dpi)
+                        : t.FontHeight ?? def.Height;
+                    return EmptyPlaceholder(t, t.GetTemplate(), placeholderHeight, typeset, t.Block?.WidthDots ?? 0, 0);
+                }
                 // Text fit: the same decision the ZPL generator makes for this text, so the canvas shows the size that prints. The rasterizer is the
                 // one the preview itself draws with (Windows fonts are measured exactly; printer fonts use the estimate).
                 var fitted = Core.Text.TextFitResolver.Resolve(doc, t, text, FitRasterizer);
@@ -272,6 +298,11 @@ public static class LabelDocumentAdapter
                 var info = BarcodeCatalog.Get(b.Symbology);
                 var data1 = Core.Barcodes.QrContent.QrContentBuilder.ResolveForElement(b, data, doc.Variables, issues)
                     ?? VariableResolver.Resolve(b.Data, data, doc.Variables, b.Id, issues);
+                if (data1.Length == 0 && showEmptyValues && b.Data.Contains("{{", StringComparison.Ordinal))
+                {
+                    // Design canvas only: an empty barcode cannot be drawn; show a hatched box with its template instead.
+                    return EmptyPlaceholder(b, b.Data, Math.Max(24, b.Height * 0.3), typeset, PlaceholderWidth(b), Math.Max(40, b.Height));
+                }
                 // A symbology (or option) without an exact preview never gets here: PlaceholderFor already made its stand-in.
                 return new RenderBarcode
                 {
