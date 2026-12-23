@@ -35,6 +35,11 @@ public static class ExpressionFunctions
         new("coalesce", 2, Many, "coalesce(a, b, ...)", "The first one that is not empty."),
         new("number", 2, 3, "number(value, format, [culture])", "Writes a number with a .NET numeric format such as 0000.00 or N2."),
         new("date", 2, 3, "date(value, format, [culture])", "Rewrites a date given as yyyy-MM-dd or yyyyMMdd with a date preset or .NET pattern."),
+        new("fixed", 2, 3, "fixed(value, decimals, [culture])", "Writes a number with exactly that many decimals (0-15) and no thousands separators."),
+        new("money", 1, 2, "money(value, [culture])", "Writes a number as money with the currency symbol and decimals of the culture."),
+        new("percent", 1, 3, "percent(value, [decimals], [culture])", "Writes a fraction as a percentage; decimals default to 2."),
+        new("mask", 2, 3, "mask(text, pattern, [placeholder])", "Contents mask: every placeholder (default *) is replaced by the next character of the text; other characters stay."),
+        new("repeat", 2, 2, "repeat(text, count)", "Repeats the text count times."),
     };
 
     private static readonly Dictionary<string, ExpressionFunction> ByName = All.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
@@ -157,6 +162,11 @@ public static class ExpressionEvaluator
             case "coalesce": return a.FirstOrDefault(s => s.Length > 0) ?? string.Empty;
             case "number": return FormatNumber(c, a);
             case "date": return FormatDate(c, a);
+            case "fixed": return FormatFixed(c, a);
+            case "money": return FormatMoney(c, a);
+            case "percent": return FormatPercent(c, a);
+            case "mask": return FormatMask(c, a);
+            case "repeat": return Repeat(c, a);
             default:
                 throw new InvalidOperationException("Function without implementation: " + fn);
         }
@@ -187,6 +197,67 @@ public static class ExpressionEvaluator
         var culture = CultureArg(c, a, 2);
         try { return value.ToString(a[1], culture); }
         catch (FormatException) { throw Fail(VariableMessageKeys.ExpressionBadFormat, c.Position, c.Function, Clip(a[1])); }
+    }
+
+    private static decimal NumberArg(CallNode c, string text)
+    {
+        if (!decimal.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal value))
+            throw Fail(VariableMessageKeys.ExpressionNotNumber, c.Position, c.Function, Clip(text));
+        return value;
+    }
+
+    private static string FormatFixed(CallNode c, string[] a)
+    {
+        decimal value = NumberArg(c, a[0]);
+        int decimals = Count(c, a, 1);
+        if (decimals > 15) throw Fail(VariableMessageKeys.ExpressionBadArgument, c.Position, c.Function, "2");
+        return value.ToString("F" + decimals.ToString(CultureInfo.InvariantCulture), CultureArg(c, a, 2));
+    }
+
+    private static string FormatMoney(CallNode c, string[] a) => NumberArg(c, a[0]).ToString("C", CultureArg(c, a, 1));
+
+    private static string FormatPercent(CallNode c, string[] a)
+    {
+        decimal value = NumberArg(c, a[0]);
+        int decimals = 2;
+        if (a.Length > 1 && a[1].Trim().Length > 0)
+        {
+            decimals = Count(c, a, 1);
+            if (decimals > 15) throw Fail(VariableMessageKeys.ExpressionBadArgument, c.Position, c.Function, "2");
+        }
+        return value.ToString("P" + decimals.ToString(CultureInfo.InvariantCulture), CultureArg(c, a, 2));
+    }
+
+    /// <summary>
+    /// Contents mask: every placeholder character in the pattern takes the next character of the text, all other pattern
+    /// characters stay as they are. A placeholder with no text left draws nothing; text beyond the last placeholder is
+    /// added at the end so no data is lost. mask('AD951', '**C - ** /*/') gives 'ADC - 95 /1/'.
+    /// </summary>
+    private static string FormatMask(CallNode c, string[] a)
+    {
+        string text = a[0], pattern = a[1];
+        char mark = a.Length > 2 && a[2].Length > 0 ? a[2][0] : '*';
+        var sb = new StringBuilder(pattern.Length + text.Length);
+        int at = 0;
+        foreach (char p in pattern)
+        {
+            if (p == mark)
+            {
+                if (at < text.Length) sb.Append(text[at++]);
+            }
+            else sb.Append(p);
+            if (sb.Length > VariableLimits.MaxValueLength) throw TooLong(c);
+        }
+        if (at < text.Length) sb.Append(text, at, text.Length - at);
+        if (sb.Length > VariableLimits.MaxValueLength) throw TooLong(c);
+        return sb.ToString();
+    }
+
+    private static string Repeat(CallNode c, string[] a)
+    {
+        int count = Count(c, a, 1);
+        if ((long)a[0].Length * count > VariableLimits.MaxValueLength) throw TooLong(c);
+        return string.Concat(Enumerable.Repeat(a[0], count));
     }
 
     private static string FormatDate(CallNode c, string[] a)

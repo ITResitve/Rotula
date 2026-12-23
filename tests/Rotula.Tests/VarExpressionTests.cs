@@ -76,6 +76,16 @@ public class VarExpressionTests
     [InlineData("date(when, 'yyMMdd')", "260307")]
     [InlineData("date(when, 'julian')", "066")]
     [InlineData("date('20260307', 'iso')", "2026-03-07")]
+    [InlineData("fixed(amount, 2)", "1234.50")]
+    [InlineData("fixed(qty, 3)", "7.000")]
+    [InlineData("money(amount, 'en-US')", "$1,234.50")]
+    [InlineData("percent('0.25')", "25.00 %")]
+    [InlineData("percent('0.25', 0, 'en-US')", "25%")]
+    [InlineData("mask('AD951', '**C - ** /*/')", "ADC - 95 /1/")]
+    [InlineData("mask('AB12', '**-**')", "AB-12")]
+    [InlineData("mask('ABCD', '**')", "ABCD")]
+    [InlineData("mask('AB', 'xx', 'x')", "AB")]
+    [InlineData("repeat('ab', 3)", "ababab")]
     [InlineData("upper(left(sku, 3)) & '-' & padleft(qty, 4, '0')", "ABC-0007")]
     [InlineData("  upper (  sku  )  ", "ABC-123")]
     public void Accepts(string expression, string expected) => Assert.Equal(expected, Eval(expression));
@@ -128,7 +138,7 @@ public class VarExpressionTests
             var tree = ExpressionParser.Parse(attempt, out var err);
             Assert.True(tree is null && err is not null, attempt);
         }
-        Assert.Equal(16, ExpressionFunctions.All.Count);
+        Assert.Equal(21, ExpressionFunctions.All.Count);
         Assert.All(ExpressionFunctions.All, f => Assert.Matches("^[a-z]+$", f.Name));
     }
 

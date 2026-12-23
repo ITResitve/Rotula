@@ -22,6 +22,8 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - **Barcode decode matrix**: every symbology whose preview Rotula draws itself was rendered at 203, 300 and 600 dpi in all four rotations and decoded with ZXing.Net — 15 symbologies × 12 combinations (Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, MSI, ITF, Codabar, GS1 DataBar, QR, Data Matrix, PDF417, Aztec); all 180 scans decode. Symbols without a preview encoder (MicroPDF417, Codablock, MaxiCode, TLC39, Code 49) stay placeholders. New font metric tests lock in linear scaling with the font height, monospace and proportional widths, bold, line spacing and DPI independence of dot-based text.
 
+- **More expression functions for formatting values**: ``fixed(value, decimals, [culture])`` writes a number with exactly that many decimals, ``money(value, [culture])`` writes it as money, ``percent(value, [decimals], [culture])`` as a percentage, ``repeat(text, count)`` repeats text, and ``mask(text, pattern, [placeholder])`` applies a contents mask (``mask('AD951', '**C - ** /*/')`` gives ``ADC - 95 /1/``). The safe expression grammar grows from 16 to 21 functions; it remains a fixed-language evaluator with no loops, reflection or I/O.
+
 ## [0.4.0] - 2026-11-10
 
 ### Added
