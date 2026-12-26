@@ -34,11 +34,13 @@ internal static class ZplBarcodeEmitter
     /// <param name="rot">The orientation letter, or empty to inherit ^FW.</param>
     /// <param name="documentRotation">The document default rotation letter, used where ZPL's own default is not ^FW.</param>
     /// <param name="fdPrefix">Header text for the field data.</param>
-    internal static string Command(BarcodeElement b, string rot, string documentRotation, out string fdPrefix)
+    /// <param name="humanReadable">True or false to override the element's HRI switch, or null for the element's own setting.</param>
+    internal static string Command(BarcodeElement b, string rot, string documentRotation, out string fdPrefix, bool? humanReadable = null)
     {
         fdPrefix = string.Empty;
+        bool showHumanReadable = humanReadable ?? b.HumanReadable;
         string above = YN(b.HumanReadablePosition == HumanReadablePosition.Above);
-        string hr = YN(b.HumanReadable);
+        string hr = YN(showHumanReadable);
         string h = Int(b.Height);
         string by = Invariant($"^BY{b.ModuleWidth},{b.WideBarRatio:0.0}");
         string byWidthOnly = Invariant($"^BY{b.ModuleWidth}");
@@ -130,7 +132,7 @@ internal static class ZplBarcodeEmitter
             case BarcodeSymbology.Tlc39:
                 return "^BT" + Params(rot, Int(b.ModuleWidth), Invariant($"{b.WideBarRatio:0.0}"), h, Int(b.Tlc39MicroModuleWidth), Int(b.Tlc39MicroRowHeight));
             case BarcodeSymbology.Code49:
-                string c49Line = !b.HumanReadable ? "N" : b.HumanReadablePosition == HumanReadablePosition.Above ? "A" : "B";
+                string c49Line = !showHumanReadable ? "N" : b.HumanReadablePosition == HumanReadablePosition.Above ? "A" : "B";
                 return byWidthOnly + "^B4" + Params(rot, h, c49Line, b.Code49StartMode.ToString());
             default:
                 throw new ArgumentOutOfRangeException(nameof(b), b.Symbology, "No ZPL command is known for this symbology.");

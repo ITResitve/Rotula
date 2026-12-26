@@ -180,6 +180,13 @@ public abstract class FieldDataElement : LabelElement
 
     /// <summary>Printer-side serialization (ZPL <c>^SN</c> / <c>^SF</c>), or null. With <see cref="PrinterSerialKind.Number"/> the data is the start value.</summary>
     public PrinterSerialOptions? Serial { get; set; }
+
+    /// <summary>
+    /// Contents mask of the printed text, or null for none. It only changes how the value is displayed: every <c>*</c> in the
+    /// mask takes the next character of the value and all other characters are written as they are. A barcode still encodes
+    /// its data unchanged; the mask only changes the human-readable line.
+    /// </summary>
+    public string? ContentMask { get; set; }
 }
 
 /// <summary>Text, either a single line, a wrapped ^FB block or a ^TB text box. Content may contain <c>{{variable}}</c> placeholders.</summary>

@@ -3047,7 +3047,7 @@
     <value>L’imprimante imprime toujours le texte sous un code LOGMARS ; le désactiver n’a donc aucun effet. Activez le texte pour qu’il corresponde à ce qui sera imprimé.</value>
   </data>
   <data name="Issue.Barcode.Codabar.Charset" xml:space="preserve">
-    <value>Le Codabar n’accepte que des chiffres et - $ : / . + dans les données. Les lettres de début et de fin (A à D) se choisissent dans les options ; elles ne se tapent pas dans les données.</value>
+    <value>Le Codabar n’accepte que des chiffres et - $ : / . + dans les données. Les lettres de début et de fin (A à D) se choisissent dans les options ; elles ne se tapent pas dans les données.</value>
   </data>
   <data name="Issue.Barcode.Codabar.StartStop" xml:space="preserve">
     <value>Les caractères de début et de fin du Codabar doivent chacun être A, B, C ou D. Choisissez l’un d’eux.</value>
@@ -4549,7 +4549,7 @@ Les noms de marques et de produits appartiennent à leurs propriétaires ; Rot
     <value>Le mode d’entrée des données QR n’est pas un mode connu de Rotula. Choisissez Automatique ou l’un des modes manuels.</value>
   </data>
   <data name="Issue.Barcode.Qr.ManualAlphanumeric" xml:space="preserve">
-    <value>Le mode alphanumérique manuel n’accepte que les chiffres, les lettres majuscules de A à Z, les espaces et les symboles $ % * + - . / : . Modifiez les données ou choisissez un autre mode d’entrée.</value>
+    <value>Le mode alphanumérique manuel n’accepte que les chiffres, les lettres majuscules de A à Z, les espaces et les symboles $ % * + - . / : . Modifiez les données ou choisissez un autre mode d’entrée.</value>
   </data>
   <data name="Issue.Barcode.Qr.ManualByteLength" xml:space="preserve">
     <value>Les données sont trop longues pour le mode octet manuel (maximum {0} octets). Raccourcissez les données.</value>
@@ -7190,5 +7190,11 @@ Hachage à ajouter dans apiKeyHashes du fichier de paramètres : {1}</value>
   </data>
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula ne gère plus les liens du schéma rotula pour ce compte Windows.</value>
+  </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Masque de contenu</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Reformate le texte imprimé : chaque * prend le caractère suivant de la valeur et tous les autres caractères s’impriment tels quels. Exemple : **C - ** /*/ transforme AD951 en ADC - 95 /1/. Pour les codes-barres, cela change uniquement la ligne lisible (code-barres debout à l’origine en haut à gauche); les données encodées restent les mêmes.</value>
   </data>
 </root>

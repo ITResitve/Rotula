@@ -278,6 +278,11 @@ public sealed record RenderBarcode : RenderElement
     /// <summary>Print the human-readable text next to a 1D symbol.</summary>
     public bool ShowText { get; init; } = true;
 
+    /// <summary>
+    /// Text to draw next to the symbol instead of the encoder's usual human-readable line (a contents mask), or null for the usual one.
+    /// </summary>
+    public string? HumanReadableText { get; init; }
+
     /// <summary>Put the human-readable text above the bars instead of below.</summary>
     public bool TextAbove { get; init; }
 

@@ -52,6 +52,8 @@ internal static class RasterTextEmitter
         bool laidOut = t.Block is not null || t.TextBox is not null;
         // Outside a block the printer prints one line, so line breaks are spaces (the preview does the same).
         if (!laidOut) text = text.Replace("\r\n", " ", StringComparison.Ordinal).Replace('\n', ' ').Replace('\r', ' ');
+        if (t.ContentMask is { Length: > 0 } rasterMask)
+            text = Rotula.Core.Variables.ContentMask.Apply(text, rasterMask);
         if (text.Length == 0) return null; // nothing to print; not a mistake (an empty record value)
 
         if (rasterizer is null)

@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Rotula.Core.Elements;
 using Rotula.Core.Model;
 using Rotula.Files;
@@ -18,7 +18,7 @@ public class ZplSourceStorageTests
         string json = RotulaFileSerializer.Serialize(doc, null, null, "AAECAwQ=", "fingerprint", true);
         using var parsed = JsonDocument.Parse(json);
         Assert.Equal(RotulaFileSerializer.ZplSourceFormatVersion, parsed.RootElement.GetProperty("formatVersion").GetInt32());
-        Assert.Equal(12, RotulaFileSerializer.CurrentFormatVersion);
+        Assert.Equal(RotulaFileSerializer.ContentMaskFormatVersion, RotulaFileSerializer.CurrentFormatVersion);
 
         var content = RotulaFileSerializer.DeserializeFile(json);
         Assert.Equal("AAECAwQ=", content.SourceZpl);

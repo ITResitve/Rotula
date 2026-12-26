@@ -303,6 +303,7 @@ public static class LabelDpiConverter
         to.FieldNumber = from.FieldNumber;
         to.FieldPrompt = from.FieldPrompt;
         to.EmbedCharacter = from.EmbedCharacter;
+        to.ContentMask = from.ContentMask;
         to.Clock = from.Clock is { } k ? new FieldClockOptions { Primary = k.Primary, Secondary = k.Secondary, Third = k.Third } : null;
         to.Serial = from.Serial is { } s
             ? new PrinterSerialOptions { Kind = s.Kind, Increment = s.Increment, LeadingZeros = s.LeadingZeros, Mask = s.Mask, IncrementText = s.IncrementText }

@@ -7191,4 +7191,10 @@ Zgoščena vrednost za apiKeyHashes v nastavitveni datoteki: {1}</value>
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula povezav rotula: ne odpira več.</value>
   </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Maska vsebine</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Preoblikujte natisnjeno besedilo: vsak * vzame naslednji znak vrednosti, vsi drugi znaki pa se natisnejo, kot so zapisani. Primer: **C - ** /*/ spremeni AD951 v ADC - 95 /1/. Pri črtnih kodah se spremeni samo berljiva vrstica (pokončna koda s poreklom zgoraj levo); kodirani podatek ostane enak.</value>
+  </data>
 </root>

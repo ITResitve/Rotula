@@ -7191,4 +7191,10 @@ Sažetak koji treba dodati u apiKeyHashes u datoteci postavki: {1}</value>
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula više ne otvara rotula: poveznice za ovaj Windows račun.</value>
   </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Maska sadržaja</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Preoblikujte tiskani tekst: svaka * preuzima sljedeći znak vrijednosti, a svi ostali znakovi ispisuju se kako su napisani. Primjer: **C - ** /*/ pretvara AD951 u ADC - 95 /1/. Kod crtičnih kodova to mijenja samo čitljivu liniju (uspravni crtični kod s ishodištem gore lijevo); kodirani podaci ostaju isti.</value>
+  </data>
 </root>

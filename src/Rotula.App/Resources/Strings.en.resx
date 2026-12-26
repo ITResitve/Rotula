@@ -7191,4 +7191,10 @@ Hash to add to apiKeyHashes in the settings file: {1}</value>
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula no longer opens rotula: links for this Windows account.</value>
   </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Contents mask</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Reformat the printed text: every * takes the next character of the value and all other characters print as written. Example: **C - ** /*/ turns AD951 into ADC - 95 /1/. For barcodes this changes only the human-readable line (upright barcode at the top-left origin); the encoded data stays the same.</value>
+  </data>
 </root>

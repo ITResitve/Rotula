@@ -7191,4 +7191,10 @@ Hash für apiKeyHashes in der Einstellungsdatei: {1}</value>
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula öffnet keine rotula:-Links mehr für dieses Windows-Konto.</value>
   </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Inhaltsmaske</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Formatiert den gedruckten Text neu: Jedes * übernimmt das nächste Zeichen des Werts, alle anderen Zeichen werden unverändert gedruckt. Beispiel: **C - ** /*/ macht aus AD951 ADC - 95 /1/. Bei Barcodes ändert dies nur die Klartextzeile (aufrechter Barcode mit Ursprung oben links); die codierten Daten bleiben gleich.</value>
+  </data>
 </root>

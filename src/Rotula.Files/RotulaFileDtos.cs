@@ -402,6 +402,8 @@ public sealed class PrintConditionDto
 /// <summary>Block of settings shared by text and barcodes (field numbers, embedding, clock, printer serialization). Format version 6.</summary>
 public abstract class FieldDataElementDto : ElementDto
 {
+    /// <summary>Contents mask of the printed text, or null for none. Format version 13.</summary>
+    public string? ContentMask { get; set; }
     /// <summary>Field number (^FN).</summary>
     public int? FieldNumber { get; set; }
     /// <summary>Prompt stored with the field number.</summary>

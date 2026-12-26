@@ -7191,4 +7191,10 @@ Hash que debe agregar a apiKeyHashes en el archivo de configuración: {1}</value
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula ya no abre los enlaces rotula: para esta cuenta de Windows.</value>
   </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Máscara de contenido</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Reformatea el texto impreso: cada * toma el siguiente carácter del valor y todos los demás caracteres se imprimen tal cual. Ejemplo: **C - ** /*/ convierte AD951 en ADC - 95 /1/. En los códigos de barras esto cambia solo la línea legible (código vertical con el origen arriba a la izquierda); los datos codificados siguen igual.</value>
+  </data>
 </root>

@@ -558,6 +558,11 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
             AddInt<TextElement>(id, "Prop.Block.LineSpacing", e => e.Block!.LineSpacing, (e, v) => e.Block!.LineSpacing = v, -9999, 9999);
             AddInt<TextElement>(id, "Prop.Block.HangingIndent", e => e.Block!.HangingIndent, (e, v) => e.Block!.HangingIndent = v, 0, 9999);
         }
+
+        // After the formatting and wrap rows, so the formatting block stays directly under the text it formats.
+        Rows.Add(new TextRow("Prop.ContentMask", () => El<TextElement>(id).ContentMask ?? string.Empty,
+            v => Edit<TextElement>(id, "Prop.ContentMask", e => e.ContentMask = Rotula.Core.Variables.ContentMask.Normalize(v)),
+            maxLength: Rotula.Core.Variables.ContentMask.MaxLength, hintKey: "Prop.ContentMask.Hint"));
     }
 
     /// <summary>
@@ -651,6 +656,10 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
         if (info.Supports(BarcodeOption.QrContentSpec)) AddBarcodeOption(id, element, info, BarcodeOption.QrContentSpec);
         foreach (var option in info.Options.Where(o => o != BarcodeOption.QrContentSpec))
             AddBarcodeOption(id, element, info, option);
+        if (info.SupportsHumanReadable)
+            Rows.Add(new TextRow("Prop.ContentMask", () => El<BarcodeElement>(id).ContentMask ?? string.Empty,
+                v => Edit<BarcodeElement>(id, "Prop.ContentMask", e => e.ContentMask = Rotula.Core.Variables.ContentMask.Normalize(v)),
+                maxLength: Rotula.Core.Variables.ContentMask.MaxLength, hintKey: "Prop.ContentMask.Hint"));
     }
 
     /// <summary>

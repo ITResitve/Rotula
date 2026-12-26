@@ -489,6 +489,8 @@ public static class ZplGenerator
         // ever sees the computed ^A / ^FB values; the fit mode itself is Rotula metadata. A template still holding a placeholder has no text to
         // fit yet (the value is decided later), so it keeps the size the design gives it instead of fitting the braces.
         bool unresolvedText = keepPlaceholders && resolved.Contains("{{", StringComparison.Ordinal);
+        if (!unresolvedText && t.ContentMask is { Length: > 0 } textMask)
+            resolved = Rotula.Core.Variables.ContentMask.Apply(resolved, textMask);
         var fitted = unresolvedText ? null : TextFitResolver.Resolve(doc, t, resolved, rasterizer);
 
         if (t.Direction != FieldDirection.Horizontal || t.InterCharacterGap != 0)
@@ -707,6 +709,13 @@ public static class ZplGenerator
                 ?? VariableResolver.Resolve(b.Data, data, doc.Variables, b.Id, issues);
         // In a template a barcode that still holds {{name}} has no value to check here: its content is decided by whoever fills the placeholder.
         bool unresolved = keepPlaceholders && b.FieldNumber is null && VariableResolver.FindVariables(resolved).Count > 0;
+        var catalogInfo = BarcodeCatalog.Get(b.Symbology);
+        // A contents mask changes only the human-readable line. The printer builds that line itself (and cannot reformat it), so
+        // the barcode is emitted without HRI and the masked line is printed as its own text field right after it. Only an upright
+        // barcode placed at its top-left origin is supported by this text placement; other cases keep the printer's own HRI.
+        bool maskedHri = !unresolved && b.ContentMask is { Length: > 0 } && catalogInfo.SupportsHumanReadable
+            && (catalogInfo.AlwaysPrintsHumanReadable || b.HumanReadable) && b.OriginKind == FieldOriginKind.Origin
+            && (b.Rotation ?? doc.DefaultRotation) == FieldRotation.Normal;
         var formatField = FormatFieldFor(format, b, issues);
         // A numbered field of a stored format carries no data, so its sample value (often empty) is not what the printer will encode.
         IReadOnlyList<ValidationIssue> found = formatField is null && !unresolved ? BarcodeValidator.Validate(b, resolved) : Array.Empty<ValidationIssue>();
@@ -719,7 +728,7 @@ public static class ZplGenerator
 
         string payload = BarcodeValidator.NormalizeForPrinter(b, resolved);
         var sb = new StringBuilder(Origin(b, at));
-        sb.Append(ZplBarcodeEmitter.Command(b, RotationOrEmpty(b.Rotation), RotationChar(doc.DefaultRotation), out string fdPrefix));
+        sb.Append(ZplBarcodeEmitter.Command(b, RotationOrEmpty(b.Rotation), RotationChar(doc.DefaultRotation), out string fdPrefix, maskedHri ? false : null));
         if (fdPrefix.Contains(ZplBarcodeEmitter.QrByteCountToken, StringComparison.Ordinal))
         {
             // Manual byte input states how many bytes follow, counted in the label's encoding (UTF-8 under ^CI28).
@@ -738,7 +747,26 @@ public static class ZplGenerator
             formatField = null;
         }
         AppendDataField(sb, doc, b, payload, allowLineBreaks: false, textBox: false, fdPrefix, issues, null, formatField, keepPlaceholders);
+        if (maskedHri) sb.Append(EmitMaskedHumanReadable(doc, b, at, resolved, issues));
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Prints the masked human-readable line of a barcode as its own text field. It uses the label's default printer font and
+    /// sits just above or below the bars, like the printer's built-in HRI would. Only called for upright, top-left-origin barcodes.
+    /// </summary>
+    private static string EmitMaskedHumanReadable(LabelDocument doc, BarcodeElement b, (int X, int Y) at, string value, List<ValidationIssue> issues)
+    {
+        string text = Rotula.Core.Variables.ContentMask.Apply(value, b.ContentMask);
+        var def = doc.DefaultFont ?? new FontSpec('0', 30, 30);
+        int h = Math.Clamp(def.Height, 10, 32000);
+        int w = Math.Clamp(def.Width, 0, 32000);
+        int y = b.HumanReadablePosition == HumanReadablePosition.Above ? at.Y - h - 4 : at.Y + b.Height + 4;
+        y = Math.Clamp(y, 0, 32000);
+        var escaped = ZplText.Escape(text, doc.Encoding, allowLineBreaks: false);
+        foreach (var ch in escaped.Unmappable)
+            issues.Add(new ValidationIssue(ValidationSeverity.Warning, "Text.UnmappableChar", b.Id, ch));
+        return Invariant($"^FO{at.X},{y}^A{def.FontId}N,{h},{w}^FD{escaped.Text}^FS");
     }
 
     private static string? EmitBox(LabelDocument doc, BoxElement b, (int X, int Y) at, List<ValidationIssue> issues)

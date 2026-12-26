@@ -33,9 +33,9 @@ public class AppBarcodeUiTests : IDisposable
         p.Rows.SkipWhile(r => r.LabelKey != "Prop.Data").Skip(1).TakeWhile(r => r.LabelKey != "Panel.Printing").Select(r => r.LabelKey).Where(k => k != "Panel.ElementDefaults").ToList();
 
     [Theory]
-    [InlineData(BarcodeSymbology.Codabar, new[] { "Prop.BarHeight", "Prop.ModuleWidth", "Prop.WideBarRatio", "Prop.HumanReadable", "Prop.HumanReadablePosition", "Prop.CodabarStart", "Prop.CodabarStop" })]
-    [InlineData(BarcodeSymbology.Msi, new[] { "Prop.BarHeight", "Prop.ModuleWidth", "Prop.WideBarRatio", "Prop.HumanReadable", "Prop.HumanReadablePosition", "Prop.MsiCheckDigit", "Prop.MsiCheckDigitInText" })]
-    [InlineData(BarcodeSymbology.Ean8, new[] { "Prop.BarHeight", "Prop.ModuleWidth", "Prop.HumanReadable", "Prop.HumanReadablePosition" })]
+    [InlineData(BarcodeSymbology.Codabar, new[] { "Prop.BarHeight", "Prop.ModuleWidth", "Prop.WideBarRatio", "Prop.HumanReadable", "Prop.HumanReadablePosition", "Prop.CodabarStart", "Prop.CodabarStop", "Prop.ContentMask" })]
+    [InlineData(BarcodeSymbology.Msi, new[] { "Prop.BarHeight", "Prop.ModuleWidth", "Prop.WideBarRatio", "Prop.HumanReadable", "Prop.HumanReadablePosition", "Prop.MsiCheckDigit", "Prop.MsiCheckDigitInText", "Prop.ContentMask" })]
+    [InlineData(BarcodeSymbology.Ean8, new[] { "Prop.BarHeight", "Prop.ModuleWidth", "Prop.HumanReadable", "Prop.HumanReadablePosition", "Prop.ContentMask" })]
     [InlineData(BarcodeSymbology.MaxiCode, new[] { "Prop.MaxiCodeMode", "Prop.MaxiCodeSymbolNumber", "Prop.MaxiCodeSymbolTotal" })]
     public void EachSymbology_ShowsExactlyItsOwnOptions(BarcodeSymbology symbology, string[] expected)
     {
@@ -50,7 +50,7 @@ public class AppBarcodeUiTests : IDisposable
         {
             var (p, _, e) = Open(SymbSupport.Default(info.Symbology));
             // DataBar segments only exist for the Expanded variant, so the omnidirectional default has one row fewer.
-            int expected = info.Options.Count - (info.Supports(BarcodeOption.DataBarSegmentsPerRow) && e.DataBarType != DataBarType.Expanded ? 1 : 0);
+            int expected = info.Options.Count - (info.Supports(BarcodeOption.DataBarSegmentsPerRow) && e.DataBarType != DataBarType.Expanded ? 1 : 0) + (info.SupportsHumanReadable ? 1 : 0);
             Assert.True(OptionKeys(p).Count == expected, $"{info.Symbology}: {string.Join(",", OptionKeys(p))}");
             Assert.All(OptionKeys(p), key => Assert.True(Loc.Instance.HasKey(key), key));
         }

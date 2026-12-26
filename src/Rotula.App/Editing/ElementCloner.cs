@@ -106,6 +106,7 @@ public static class ElementCloner
         to.FieldNumber = from.FieldNumber;
         to.FieldPrompt = from.FieldPrompt;
         to.EmbedCharacter = from.EmbedCharacter;
+        to.ContentMask = from.ContentMask;
         to.Clock = from.Clock is null ? null : new FieldClockOptions { Primary = from.Clock.Primary, Secondary = from.Clock.Secondary, Third = from.Clock.Third };
         to.Serial = from.Serial is null ? null : new PrinterSerialOptions
         {

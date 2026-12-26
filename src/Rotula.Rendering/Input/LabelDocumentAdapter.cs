@@ -252,6 +252,8 @@ public static class LabelDocumentAdapter
                 // Outside a ^FB block the printer prints one line, so line breaks are treated as spaces.
                 if (t.Block is null)
                     text = text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+                if (t.ContentMask is { Length: > 0 } textMask)
+                    text = Rotula.Core.Variables.ContentMask.Apply(text, textMask);
                 if (text.Length == 0 && showEmptyValues && t.GetTemplate().Contains("{{", StringComparison.Ordinal))
                 {
                     // Design canvas only: an empty value would draw nothing and leave nothing to click. A hatched box with the
@@ -303,16 +305,22 @@ public static class LabelDocumentAdapter
                     // Design canvas only: an empty barcode cannot be drawn; show a hatched box with its template instead.
                     return EmptyPlaceholder(b, b.Data, Math.Max(24, b.Height * 0.3), typeset, PlaceholderWidth(b), Math.Max(40, b.Height));
                 }
+                // A contents mask changes only the human-readable line (the generator emits it as its own text field for an upright
+                // barcode at a top-left origin). Other barcodes keep the printer's usual HRI, so the preview must not pretend otherwise.
+                bool showHri = info.SupportsHumanReadable && (info.AlwaysPrintsHumanReadable || b.HumanReadable);
+                bool maskedHri = showHri && b.ContentMask is { Length: > 0 } && b.OriginKind == FieldOriginKind.Origin
+                    && (b.Rotation ?? doc.DefaultRotation) == FieldRotation.Normal;
                 // A symbology (or option) without an exact preview never gets here: PlaceholderFor already made its stand-in.
                 return new RenderBarcode
                 {
+                    HumanReadableText = maskedHri ? Rotula.Core.Variables.ContentMask.Apply(data1, b.ContentMask) : null,
                     Symbology = b.Symbology,
                     Data = data1,
                     // ZPL: ^BY sets the module for linear codes and PDF417; ^BQ, ^BX, ^BO and ^BR carry their own module size.
                     // MaxiCode has a fixed size: its modules are about 0.88 mm apart, 7 dots at 203 dpi.
                     ModuleDots = b.Symbology == BarcodeSymbology.MaxiCode ? MaxiCodeModuleDots : info.UsesModuleSize ? b.ModuleSize : b.ModuleWidth,
                     HeightDots = b.Height,
-                    ShowText = info.SupportsHumanReadable && (info.AlwaysPrintsHumanReadable || b.HumanReadable),
+                    ShowText = showHri,
                     TextAbove = b.HumanReadablePosition == HumanReadablePosition.Above,
                     CheckDigit = b.CheckDigit,
                     QrErrorCorrection = b.QrErrorCorrection,

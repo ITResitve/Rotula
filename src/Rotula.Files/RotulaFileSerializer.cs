@@ -104,8 +104,11 @@ public static class RotulaFileSerializer
     /// </summary>
     public const int ZplSourceFormatVersion = 12;
 
+    /// <summary>Contents masks on text and barcode fields (format version 13).</summary>
+    public const int ContentMaskFormatVersion = 13;
+
     /// <summary>The newest format version this build can read. Files are written with the lowest version that can hold their content.</summary>
-    public const int CurrentFormatVersion = ZplSourceFormatVersion;
+    public const int CurrentFormatVersion = ContentMaskFormatVersion;
 
     /// <summary>Longest element id accepted as an anchor reference (ids are 32-character GUIDs; hand-written ones are short words).</summary>
     private const int MaxReferenceIdLength = 64;
@@ -189,6 +192,9 @@ public static class RotulaFileSerializer
         // An older build would take the offset of an anchored object for an absolute position and print it elsewhere, so it must refuse the file.
         if (dto.Elements.Any(e => e.Anchor is not null))
             dto.FormatVersion = Math.Max(dto.FormatVersion, RelativePositionFormatVersion);
+        // An older build would print the unmasked value and silently lose the mask, so it must refuse the file instead.
+        if (dto.Elements.Any(e => e is FieldDataElementDto { ContentMask: not null }))
+            dto.FormatVersion = Math.Max(dto.FormatVersion, ContentMaskFormatVersion);
         // The original ZPL bytes are only kept while the label is untouched; they make an exact save possible after reopening.
         if (sourceZpl is not null)
         {
@@ -573,6 +579,7 @@ public static class RotulaFileSerializer
         }
         if (e is FieldDataElement fe && dto is FieldDataElementDto fd)
         {
+            fd.ContentMask = fe.ContentMask;
             fd.FieldNumber = fe.FieldNumber;
             fd.FieldPrompt = fe.FieldPrompt;
             fd.EmbedCharacter = fe.EmbedCharacter?.ToString();
@@ -825,6 +832,7 @@ public static class RotulaFileSerializer
     private static void ReadFieldData(FieldDataElement e, FieldDataElementDto d)
     {
         e.FieldNumber = d.FieldNumber;
+        e.ContentMask = Rotula.Core.Variables.ContentMask.Normalize(d.ContentMask);
         e.FieldPrompt = d.FieldPrompt is { Length: > 0 and <= MaxFieldTextLength } prompt ? prompt : null;
         e.EmbedCharacter = d.EmbedCharacter is { Length: 1 } embed ? embed[0] : null;
         if (d.Clock?.Primary is { Length: 1 } primary)

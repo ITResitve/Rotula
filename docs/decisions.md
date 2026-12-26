@@ -781,3 +781,13 @@ Rulings of 2026-11-09, one per line; the details are in [printing.md](printing.m
 - **Station acknowledgements** live in `station.acknowledged.json` next to `station.json`, accepted by whoever sets the station up, never by the operator.
 - **QR minimum**: a generic QR Code takes the matrix fallback of 0.255 mm (ISO/IEC 18004 states none); 0.375 mm only for GS1 Digital Link content.
 - **The fingerprint covers the findings only** (keys and arguments), not the printer, the media or the rest of the design.
+
+
+## Contents mask (format version 13)
+Text and barcode elements (`FieldDataElement.ContentMask`) can carry a contents mask. It changes only what is printed: every `*` takes the next
+character of the value, other characters print as written, an unused placeholder draws nothing and remaining value characters are appended.
+The stored data (`BarcodeElement.Data`, variables) stays unchanged. Text masks change the text before fitting and before Windows-font rasterisation.
+A barcode mask is printed as its own text field in the label's default printer font, while the barcode is emitted with HRI off; this is done for
+upright barcodes (`Normal` rotation) at a top-left origin. Other barcodes and 2D codes keep their usual HRI, because there is no printer-side
+replacement. The property panel shows the row for text objects and for linear symbologies with a human-readable line. Format version 13; older
+builds refuse the file. The expression function `mask(text, pattern, [placeholder])` remains the function-based variant.

@@ -287,7 +287,7 @@ public class RelativePositionTests : IDisposable
         string json = RotulaFileSerializer.Serialize(doc);
         Assert.Equal("11", FormatOf(doc));
         Assert.Equal(11, RotulaFileSerializer.RelativePositionFormatVersion);
-        Assert.Equal(RotulaFileSerializer.ZplSourceFormatVersion, RotulaFileSerializer.CurrentFormatVersion);
+        Assert.Equal(RotulaFileSerializer.ContentMaskFormatVersion, RotulaFileSerializer.CurrentFormatVersion);
         Assert.Contains("\"anchor\": \"BottomRight\"", json);
         Assert.Contains("\"relativeTo\": \"Element\"", json);
         Assert.Contains("\"referenceElementId\": \"a\"", json);

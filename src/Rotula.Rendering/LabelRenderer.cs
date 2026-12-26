@@ -650,7 +650,7 @@ public static class LabelRenderer
 
             if (_matrix.HasTextBand && bc.ShowText)
             {
-                _text = BarcodeEncoder.HumanReadableText(bc.Symbology, bc.Data, options);
+                _text = bc.HumanReadableText ?? BarcodeEncoder.HumanReadableText(bc.Symbology, bc.Data, options);
                 _textBand = TextSize + 4;
             }
             Height = _barsHeight + _textBand;

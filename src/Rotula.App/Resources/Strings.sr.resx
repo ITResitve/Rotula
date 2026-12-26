@@ -7191,4 +7191,10 @@ Haš koji treba dodati u apiKeyHashes u datoteci podešavanja: {1}</value>
   <data name="Link.Unregister.Done" xml:space="preserve">
     <value>Rotula više ne otvara rotula: veze za ovaj Windows nalog.</value>
   </data>
+  <data name="Prop.ContentMask" xml:space="preserve">
+    <value>Maska sadržaja</value>
+  </data>
+  <data name="Prop.ContentMask.Hint" xml:space="preserve">
+    <value>Preoblikujte štampani tekst: svaka * preuzima sledeći znak vrednosti, a svi ostali znakovi se štampaju kako su napisani. Primer: **C - ** /*/ pretvara AD951 u ADC - 95 /1/. Kod bar kodova to menja samo čitljivu liniju (uspravni bar kod sa ishodištem gore levo); kodirani podaci ostaju isti.</value>
+  </data>
 </root>
