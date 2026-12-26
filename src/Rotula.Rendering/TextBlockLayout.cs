@@ -8,7 +8,7 @@ namespace Rotula.Rendering;
 /// The one place that lays out and paints a block of styled text. The label preview (<see cref="LabelRenderer"/>) and the rasterizer that makes
 /// the picture a printer receives (<see cref="SkiaTextRasterizer"/>) both use it, so what the screen shows is what is printed.
 /// </summary>
-internal sealed class TextBlockLayout : IDisposable
+internal sealed class TextBlockLayout : ITextLayout
 {
     private readonly SKFont _font;
     private readonly bool _underline;
@@ -53,6 +53,8 @@ internal sealed class TextBlockLayout : IDisposable
 
     /// <summary>The lines that are drawn.</summary>
     public IReadOnlyList<string> Lines => _lines;
+
+    public int LineCount => _lines.Count;
 
     /// <summary>Height of one line including the extra line spacing.</summary>
     public float LineHeight { get; }

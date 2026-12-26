@@ -66,7 +66,7 @@ public sealed class SkiaTextRasterizer : ITextRasterizer
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    private static TextBlockLayout Lay(TextRasterRequest r, out ResolvedTypeface face)
+    private static ITextLayout Lay(TextRasterRequest r, out ResolvedTypeface face)
     {
         ArgumentNullException.ThrowIfNull(r);
         if (r.Text.Length == 0) throw new ArgumentException("There is no text to draw.", nameof(r));
@@ -80,11 +80,14 @@ public sealed class SkiaTextRasterizer : ITextRasterizer
             TextAlignment.Justified => RenderTextAlignment.Justified,
             _ => RenderTextAlignment.Left,
         };
+        if (RichTextMarkup.Contains(r.Text))
+            return new RichTextLayout(r.Text, r.Font.FamilyName, r.Font.Bold, r.Font.Italic, em, r.Font.Underline, r.BoxWidthDots, r.BoxHeightDots,
+                r.MaxLines, r.LineSpacingDots, align, r.HangingIndentDots);
         return new TextBlockLayout(r.Text, face.Typeface, em, face.SkewX, r.Font.Underline, r.BoxWidthDots, r.BoxHeightDots, r.MaxLines,
             r.LineSpacingDots, align, r.HangingIndentDots);
     }
 
-    private static TextMeasurement Describe(TextBlockLayout layout, ResolvedTypeface face) =>
-        new((int)Math.Ceiling(layout.Width), (int)Math.Ceiling(layout.Height), layout.Lines.Count, (int)Math.Round(layout.Ascent), layout.Overflow,
+    private static TextMeasurement Describe(ITextLayout layout, ResolvedTypeface face) =>
+        new((int)Math.Ceiling(layout.Width), (int)Math.Ceiling(layout.Height), layout.LineCount, (int)Math.Round(layout.Ascent), layout.Overflow,
             face.Substituted, face.ActualFamily);
 }

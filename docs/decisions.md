@@ -541,7 +541,7 @@ file, so it works across processes and sessions and cannot go stale. A failed pr
 A label gets a `LabelDocument.Id` only when a remembering counter needs one; saving a copy under a new name shares the series unless `NewId()` is called.
 
 ### Computed variables: a tiny grammar, not a scripting language
-Text and number literals, names, `&`, and a fixed list of 26 functions (including `number`, `date`, `fixed`, `money`, `percent`, `mask`, `repeat`, `title`, `eancheck`, `code39check`, `lookup` and `allergens`). No loops, assignment, reflection or I/O. Limits: 1000 characters, 16 levels,
+Text and number literals, names, `&`, and a fixed list of 27 functions (including `number`, `date`, `fixed`, `money`, `percent`, `mask`, `repeat`, `title`, `eancheck`, `code39check`, `lookup`, `allergens` and `allergensbold`). No loops, assignment, reflection or I/O. Limits: 1000 characters, 16 levels,
 200 nodes, 10000 characters of output (checked before building, including `replace` and `padleft`). Errors carry a message key and a position.
 A name nothing supplies is empty plus a warning (like a missing placeholder), not a failure, so a column that only exists at merge time does not
 block design-time validation.
@@ -791,3 +791,11 @@ A barcode mask is printed as its own text field in the label's default printer f
 upright barcodes (`Normal` rotation) at a top-left origin. Other barcodes and 2D codes keep their usual HRI, because there is no printer-side
 replacement. The property panel shows the row for text objects and for linear symbologies with a human-readable line. Format version 13; older
 builds refuse the file. The expression function `mask(text, pattern, [placeholder])` remains the function-based variant.
+
+
+## Simple rich text in Windows-font texts
+A text with a Windows font may contain the tags `<b>`, `<i>` and `<u>` (and their closing forms) anywhere in the template or in the value a variable
+supplies. They switch bold, italic and underline on for the enclosed characters; unknown tags stay literal. The shared layout `RichTextLayout` wraps
+words and paints the styled runs; the preview and `SkiaTextRasterizer` both use it, so the printed picture matches the canvas. Printer-font texts have
+no rich text (ZPL cannot mix fonts in one field): there the tags are ordinary characters. `allergensbold(text, allergens, [exceptions])` returns
+the ingredient list with `<b>…</b>` around matching allergens, so a Windows-font text shows them in bold; `allergens(...)` keeps its CAPS variant.

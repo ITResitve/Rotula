@@ -217,7 +217,7 @@ public static class LabelRenderer
     private sealed class TextLayout : Layout
     {
         private readonly RenderText _t;
-        private readonly TextBlockLayout? _block;
+        private readonly ITextLayout? _block;
 
         public TextLayout(RenderText t)
         {
@@ -229,8 +229,11 @@ public static class LabelRenderer
             ResolvedTypeface face = t.FamilyName is { Length: > 0 } family
                 ? TypefaceSource.Resolve(family, t.Bold, t.Italic)
                 : new ResolvedTypeface(RenderFonts.Get(t.Font, t.Bold), string.Empty, false, 0f);
-            _block = new TextBlockLayout(t.Text, face.Typeface, (float)t.FontHeightDots, face.SkewX, t.Underline, t.WidthDots, t.HeightDots, t.MaxLines,
-                t.LineSpacingDots, t.Alignment, t.HangingIndentDots);
+            _block = t.FamilyName is { Length: > 0 } richFamily && RichTextMarkup.Contains(t.Text)
+                ? new RichTextLayout(t.Text, richFamily, t.Bold, t.Italic, (float)t.FontHeightDots, t.Underline, t.WidthDots, t.HeightDots, t.MaxLines,
+                    t.LineSpacingDots, t.Alignment, t.HangingIndentDots)
+                : new TextBlockLayout(t.Text, face.Typeface, (float)t.FontHeightDots, face.SkewX, t.Underline, t.WidthDots, t.HeightDots, t.MaxLines,
+                    t.LineSpacingDots, t.Alignment, t.HangingIndentDots);
             Width = _block.Width;
             Height = _block.Height;
             TypesetOffset = _block.Ascent;

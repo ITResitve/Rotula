@@ -45,6 +45,7 @@ public static class ExpressionFunctions
         new("code39check", 1, 1, "code39check(text)", "Code 39 modulo-43 check character of uppercase letters, digits and - . $ / + %."),
         new("lookup", 2, 3, "lookup(key, pairs, [fallback])", "Looks the key up in pairs separated by ; or a new line (name=value); returns the value, else the fallback or an empty text."),
         new("allergens", 2, 3, "allergens(text, allergens, [exceptions])", "Highlights food allergens in an ingredient list by writing them in capitals; allergens and exceptions are lists separated by semicolons."),
+        new("allergensbold", 2, 3, "allergensbold(text, allergens, [exceptions])", "Marks food allergens in an ingredient list as <b>bold</b> with the rich-text markup; use it in a text with a Windows font."),
     };
 
     private static readonly Dictionary<string, ExpressionFunction> ByName = All.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
@@ -177,6 +178,7 @@ public static class ExpressionEvaluator
             case "code39check": return Mod43(c, a);
             case "lookup": return Lookup(a);
             case "allergens": return HighlightAllergens(a);
+            case "allergensbold": return HighlightAllergens(a, boldMarkup: true);
             default:
                 throw new InvalidOperationException("Function without implementation: " + fn);
         }
@@ -268,7 +270,7 @@ public static class ExpressionEvaluator
     /// in capitals while the rest of the list stays as it is. Words match whole (so "milk" does not hit "milkfat") and are
     /// case insensitive. Exceptions (for example "coconut milk") protect their words from being highlighted.
     /// </summary>
-    private static string HighlightAllergens(string[] a)
+    private static string HighlightAllergens(string[] a, bool boldMarkup = false)
     {
         string text = a[0];
         var allergens = SplitList(a[1]);
@@ -287,6 +289,17 @@ public static class ExpressionEvaluator
                 if (protectedByException) continue;
                 for (int i = start; i < start + length; i++) mark[i] = true;
             }
+        if (boldMarkup)
+        {
+            var marked = new StringBuilder(text.Length + 16);
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (mark[i] && (i == 0 || !mark[i - 1])) marked.Append("<b>");
+                marked.Append(text[i]);
+                if (mark[i] && (i == text.Length - 1 || !mark[i + 1])) marked.Append("</b>");
+            }
+            return marked.ToString();
+        }
         var chars = text.ToCharArray();
         for (int i = 0; i < chars.Length; i++)
             if (mark[i]) chars[i] = char.ToUpperInvariant(chars[i]);
