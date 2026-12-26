@@ -92,6 +92,9 @@ public class VarExpressionTests
     [InlineData("lookup('b', 'a=Alpha;b=Beta;c=Gamma')", "Beta")]
     [InlineData("lookup('x', 'a=Alpha;b=Beta', 'n/a')", "n/a")]
     [InlineData("lookup('none', 'a=Alpha')", "")]
+    [InlineData("allergens('sugar, milk, wheat flour, egg', 'milk;egg;wheat')", "sugar, MILK, WHEAT flour, EGG")]
+    [InlineData("allergens('coconut milk, sugar', 'milk', 'coconut milk')", "coconut milk, sugar")]
+    [InlineData("allergens('milkfat and milk', 'milk')", "milkfat and MILK")]
     [InlineData("upper(left(sku, 3)) & '-' & padleft(qty, 4, '0')", "ABC-0007")]
     [InlineData("  upper (  sku  )  ", "ABC-123")]
     public void Accepts(string expression, string expected) => Assert.Equal(expected, Eval(expression));
@@ -144,7 +147,7 @@ public class VarExpressionTests
             var tree = ExpressionParser.Parse(attempt, out var err);
             Assert.True(tree is null && err is not null, attempt);
         }
-        Assert.Equal(25, ExpressionFunctions.All.Count);
+        Assert.Equal(26, ExpressionFunctions.All.Count);
         Assert.All(ExpressionFunctions.All, f => Assert.Matches("^[a-z][a-z0-9]*$", f.Name));
     }
 

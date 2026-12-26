@@ -44,6 +44,7 @@ public static class ExpressionFunctions
         new("eancheck", 1, 1, "eancheck(value)", "GS1/EAN modulo-10 check digit (Luhn) of a string of digits; weights 3 and 1 from the right."),
         new("code39check", 1, 1, "code39check(text)", "Code 39 modulo-43 check character of uppercase letters, digits and - . $ / + %."),
         new("lookup", 2, 3, "lookup(key, pairs, [fallback])", "Looks the key up in pairs separated by ; or a new line (name=value); returns the value, else the fallback or an empty text."),
+        new("allergens", 2, 3, "allergens(text, allergens, [exceptions])", "Highlights food allergens in an ingredient list by writing them in capitals; allergens and exceptions are lists separated by semicolons."),
     };
 
     private static readonly Dictionary<string, ExpressionFunction> ByName = All.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
@@ -175,6 +176,7 @@ public static class ExpressionEvaluator
             case "eancheck": return Mod10(c, a);
             case "code39check": return Mod43(c, a);
             case "lookup": return Lookup(a);
+            case "allergens": return HighlightAllergens(a);
             default:
                 throw new InvalidOperationException("Function without implementation: " + fn);
         }
@@ -259,6 +261,53 @@ public static class ExpressionEvaluator
         if (at < text.Length) sb.Append(text, at, text.Length - at);
         if (sb.Length > VariableLimits.MaxValueLength) throw TooLong(c);
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Emphasises allergens in an ingredient list the way EU regulation 1169/2011 allows: the allergen words are written
+    /// in capitals while the rest of the list stays as it is. Words match whole (so "milk" does not hit "milkfat") and are
+    /// case insensitive. Exceptions (for example "coconut milk") protect their words from being highlighted.
+    /// </summary>
+    private static string HighlightAllergens(string[] a)
+    {
+        string text = a[0];
+        var allergens = SplitList(a[1]);
+        var exceptions = a.Length > 2 ? SplitList(a[2]) : new List<string>();
+        if (text.Length == 0 || allergens.Count == 0) return text;
+        var skip = new bool[text.Length];
+        foreach (string exception in exceptions)
+            foreach (var (start, length) in Occurrences(text, exception))
+                for (int i = start; i < start + length; i++) skip[i] = true;
+        var mark = new bool[text.Length];
+        foreach (string allergen in allergens)
+            foreach (var (start, length) in Occurrences(text, allergen))
+            {
+                bool protectedByException = false;
+                for (int i = start; i < start + length; i++) protectedByException |= skip[i];
+                if (protectedByException) continue;
+                for (int i = start; i < start + length; i++) mark[i] = true;
+            }
+        var chars = text.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+            if (mark[i]) chars[i] = char.ToUpperInvariant(chars[i]);
+        return new string(chars);
+    }
+
+    private static List<string> SplitList(string raw) => raw.Split([';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)
+        .Select(s => s.Trim()).Where(s => s.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    private static IEnumerable<(int Start, int Length)> Occurrences(string text, string phrase)
+    {
+        phrase = phrase.Trim();
+        if (phrase.Length == 0) yield break;
+        int at = 0;
+        while (at <= text.Length - phrase.Length && (at = text.IndexOf(phrase, at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            int end = at + phrase.Length;
+            if ((at == 0 || !char.IsLetterOrDigit(text[at - 1])) && (end == text.Length || !char.IsLetterOrDigit(text[end])))
+                yield return (at, phrase.Length);
+            at++;
+        }
     }
 
     private static string Mod10(CallNode c, string[] a)

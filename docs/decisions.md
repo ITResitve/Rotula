@@ -541,7 +541,7 @@ file, so it works across processes and sessions and cannot go stale. A failed pr
 A label gets a `LabelDocument.Id` only when a remembering counter needs one; saving a copy under a new name shares the series unless `NewId()` is called.
 
 ### Computed variables: a tiny grammar, not a scripting language
-Text and number literals, names, `&`, and a fixed list of 25 functions (including `number`, `date`, `fixed`, `money`, `percent`, `mask`, `repeat`, `title`, `eancheck`, `code39check` and `lookup`). No loops, assignment, reflection or I/O. Limits: 1000 characters, 16 levels,
+Text and number literals, names, `&`, and a fixed list of 26 functions (including `number`, `date`, `fixed`, `money`, `percent`, `mask`, `repeat`, `title`, `eancheck`, `code39check`, `lookup` and `allergens`). No loops, assignment, reflection or I/O. Limits: 1000 characters, 16 levels,
 200 nodes, 10000 characters of output (checked before building, including `replace` and `padleft`). Errors carry a message key and a position.
 A name nothing supplies is empty plus a warning (like a missing placeholder), not a failure, so a column that only exists at merge time does not
 block design-time validation.
