@@ -40,6 +40,10 @@ public static class ExpressionFunctions
         new("percent", 1, 3, "percent(value, [decimals], [culture])", "Writes a fraction as a percentage; decimals default to 2."),
         new("mask", 2, 3, "mask(text, pattern, [placeholder])", "Contents mask: every placeholder (default *) is replaced by the next character of the text; other characters stay."),
         new("repeat", 2, 2, "repeat(text, count)", "Repeats the text count times."),
+        new("title", 1, 1, "title(text)", "Capitalises the first letter of every word, the rest lower case."),
+        new("eancheck", 1, 1, "eancheck(value)", "GS1/EAN modulo-10 check digit (Luhn) of a string of digits; weights 3 and 1 from the right."),
+        new("code39check", 1, 1, "code39check(text)", "Code 39 modulo-43 check character of uppercase letters, digits and - . $ / + %."),
+        new("lookup", 2, 3, "lookup(key, pairs, [fallback])", "Looks the key up in pairs separated by ; or a new line (name=value); returns the value, else the fallback or an empty text."),
     };
 
     private static readonly Dictionary<string, ExpressionFunction> ByName = All.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
@@ -167,6 +171,10 @@ public static class ExpressionEvaluator
             case "percent": return FormatPercent(c, a);
             case "mask": return FormatMask(c, a);
             case "repeat": return Repeat(c, a);
+            case "title": return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(a[0].ToLowerInvariant());
+            case "eancheck": return Mod10(c, a);
+            case "code39check": return Mod43(c, a);
+            case "lookup": return Lookup(a);
             default:
                 throw new InvalidOperationException("Function without implementation: " + fn);
         }
@@ -251,6 +259,47 @@ public static class ExpressionEvaluator
         if (at < text.Length) sb.Append(text, at, text.Length - at);
         if (sb.Length > VariableLimits.MaxValueLength) throw TooLong(c);
         return sb.ToString();
+    }
+
+    private static string Mod10(CallNode c, string[] a)
+    {
+        string digits = a[0].Trim();
+        if (digits.Length == 0) throw Fail(VariableMessageKeys.ExpressionNotNumber, c.Position, c.Function, Clip(a[0]));
+        int sum = 0, weight = 3;
+        for (int i = digits.Length - 1; i >= 0; i--)
+        {
+            char ch = digits[i];
+            if (ch is < '0' or > '9') throw Fail(VariableMessageKeys.ExpressionNotNumber, c.Position, c.Function, Clip(a[0]));
+            sum += (ch - '0') * weight;
+            weight = weight == 3 ? 1 : 3;
+        }
+        return ((10 - sum % 10) % 10).ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string Mod43(CallNode c, string[] a)
+    {
+        const string alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%";
+        string text = a[0].ToUpperInvariant();
+        int sum = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            int v = alphabet.IndexOf(text[i]);
+            if (v < 0) throw Fail(VariableMessageKeys.ExpressionBadArgument, c.Position, c.Function, "1");
+            sum += v * (i + 1);
+        }
+        return alphabet[sum % 43].ToString();
+    }
+
+    private static string Lookup(string[] a)
+    {
+        string key = a[0].Trim();
+        foreach (string line in a[1].Split([';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            int eq = line.IndexOf('=');
+            if (eq <= 0) continue;
+            if (string.Equals(line[..eq].Trim(), key, StringComparison.OrdinalIgnoreCase)) return line[(eq + 1)..].Trim();
+        }
+        return a.Length > 2 ? a[2] : string.Empty;
     }
 
     private static string Repeat(CallNode c, string[] a)

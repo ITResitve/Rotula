@@ -86,6 +86,12 @@ public class VarExpressionTests
     [InlineData("mask('ABCD', '**')", "ABCD")]
     [InlineData("mask('AB', 'xx', 'x')", "AB")]
     [InlineData("repeat('ab', 3)", "ababab")]
+    [InlineData("title('rOTULA label')", "Rotula Label")]
+    [InlineData("eancheck('590123412345')", "7")]
+    [InlineData("code39check('CODE39')", "9")]
+    [InlineData("lookup('b', 'a=Alpha;b=Beta;c=Gamma')", "Beta")]
+    [InlineData("lookup('x', 'a=Alpha;b=Beta', 'n/a')", "n/a")]
+    [InlineData("lookup('none', 'a=Alpha')", "")]
     [InlineData("upper(left(sku, 3)) & '-' & padleft(qty, 4, '0')", "ABC-0007")]
     [InlineData("  upper (  sku  )  ", "ABC-123")]
     public void Accepts(string expression, string expected) => Assert.Equal(expected, Eval(expression));
@@ -138,8 +144,8 @@ public class VarExpressionTests
             var tree = ExpressionParser.Parse(attempt, out var err);
             Assert.True(tree is null && err is not null, attempt);
         }
-        Assert.Equal(21, ExpressionFunctions.All.Count);
-        Assert.All(ExpressionFunctions.All, f => Assert.Matches("^[a-z]+$", f.Name));
+        Assert.Equal(25, ExpressionFunctions.All.Count);
+        Assert.All(ExpressionFunctions.All, f => Assert.Matches("^[a-z][a-z0-9]*$", f.Name));
     }
 
     [Fact]
