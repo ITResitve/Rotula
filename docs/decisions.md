@@ -799,3 +799,13 @@ supplies. They switch bold, italic and underline on for the enclosed characters;
 words and paints the styled runs; the preview and `SkiaTextRasterizer` both use it, so the printed picture matches the canvas. Printer-font texts have
 no rich text (ZPL cannot mix fonts in one field): there the tags are ordinary characters. `allergensbold(text, allergens, [exceptions])` returns
 the ingredient list with `<b>…</b>` around matching allergens, so a Windows-font text shows them in bold; `allergens(...)` keeps its CAPS variant.
+
+
+## Variable images (format version 14)
+`ImageElement.SourceTemplate` is an optional path template using the ordinary `{{name}}` placeholders. `ImageFileSource.Resolve` fills it from the
+record and asks the registered `ImageFileSource.Loader` for a luminance bitmap; when the path is empty, the file cannot be read or no loader is
+registered, the element keeps its static `ImageElement.Source`, which is therefore the fallback image. The generator resolves the image inside
+`EmitImage` and embeds the loaded dots as `^GFA`; the preview adapter resolves it before the placeholder and size checks, so the canvas shows the
+same picture. ZPL has no variable filename in `^XG` (the recalled name is a fixed 1–8 character parameter), hence the per-record ^GF embedding.
+The App and CLI register `SkiaImageFileLoader` (PNG/JPEG/BMP/GIF/WebP) once at start. Files are read only when a label is rendered and a failed read
+never stops printing: the fallback is used. The path template is saved by format version 14; older builds refuse the file.

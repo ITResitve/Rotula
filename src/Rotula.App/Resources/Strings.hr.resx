@@ -7197,4 +7197,10 @@ Sažetak koji treba dodati u apiKeyHashes u datoteci postavki: {1}</value>
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Preoblikujte tiskani tekst: svaka * preuzima sljedeći znak vrijednosti, a svi ostali znakovi ispisuju se kako su napisani. Primjer: **C - ** /*/ pretvara AD951 u ADC - 95 /1/. Kod crtičnih kodova to mijenja samo čitljivu liniju (uspravni crtični kod s ishodištem gore lijevo); kodirani podaci ostaju isti.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Datoteka slike ({{varijabla}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Put do slike za varijabilnu sliku; {{ime}} se zamjenjuje za svaki zapis. Ako datoteka nedostaje ili se ne može pročitati, koristi se gore odabrana slika kao zamjena.</value>
+  </data>
 </root>

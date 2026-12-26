@@ -108,7 +108,11 @@ public static class RotulaFileSerializer
     public const int ContentMaskFormatVersion = 13;
 
     /// <summary>The newest format version this build can read. Files are written with the lowest version that can hold their content.</summary>
-    public const int CurrentFormatVersion = ContentMaskFormatVersion;
+    /// <summary>Variable images with a path template and a fallback (format version 14).</summary>
+    public const int VariableImageFormatVersion = 14;
+
+    /// <summary>The newest format version this build can read. Files are written with the lowest version that can hold their content.</summary>
+    public const int CurrentFormatVersion = VariableImageFormatVersion;
 
     /// <summary>Longest element id accepted as an anchor reference (ids are 32-character GUIDs; hand-written ones are short words).</summary>
     private const int MaxReferenceIdLength = 64;
@@ -195,6 +199,9 @@ public static class RotulaFileSerializer
         // An older build would print the unmasked value and silently lose the mask, so it must refuse the file instead.
         if (dto.Elements.Any(e => e is FieldDataElementDto { ContentMask: not null }))
             dto.FormatVersion = Math.Max(dto.FormatVersion, ContentMaskFormatVersion);
+        // An older build would print only the static source and silently ignore the variable path, so it must refuse the file.
+        if (dto.Elements.Any(e => e is ImageElementDto { SourceTemplate: not null }))
+            dto.FormatVersion = Math.Max(dto.FormatVersion, VariableImageFormatVersion);
         // The original ZPL bytes are only kept while the label is untouched; they make an exact save possible after reopening.
         if (sourceZpl is not null)
         {
@@ -652,7 +659,7 @@ public static class RotulaFileSerializer
 
     private static ImageElementDto ImageToDto(ImageElement i)
     {
-        var dto = new ImageElementDto { WidthDots = i.WidthDots, HeightDots = i.HeightDots, Dither = i.Dither.ToString(), Threshold = i.Threshold, Invert = i.Invert };
+        var dto = new ImageElementDto { WidthDots = i.WidthDots, HeightDots = i.HeightDots, Dither = i.Dither.ToString(), Threshold = i.Threshold, Invert = i.Invert, SourceTemplate = i.SourceTemplate };
         if (i.Source is { } s)
         {
             var bytes = new byte[s.Width * s.Height];
@@ -791,6 +798,7 @@ public static class RotulaFileSerializer
                 e = new ImageElement
                 {
                     WidthDots = i.WidthDots, HeightDots = i.HeightDots, Dither = Parse<ImageDitherMode>(i.Dither), Threshold = i.Threshold, Invert = i.Invert,
+                    SourceTemplate = string.IsNullOrWhiteSpace(i.SourceTemplate) || i.SourceTemplate.Length > 1024 ? null : i.SourceTemplate,
                     Source = i.SourcePixels is null ? null : new GrayscaleBitmap(i.SourceWidth, i.SourceHeight, Convert.FromBase64String(i.SourcePixels)),
                 };
                 break;

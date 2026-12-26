@@ -7197,4 +7197,10 @@ Hachage à ajouter dans apiKeyHashes du fichier de paramètres : {1}</value>
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Reformate le texte imprimé : chaque * prend le caractère suivant de la valeur et tous les autres caractères s’impriment tels quels. Exemple : **C - ** /*/ transforme AD951 en ADC - 95 /1/. Pour les codes-barres, cela change uniquement la ligne lisible (code-barres debout à l’origine en haut à gauche); les données encodées restent les mêmes.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Fichier image ({{variable}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Chemin de l’image pour une image variable; {{nom}} est remplacé pour chaque enregistrement. Si le fichier manque ou est illisible, l’image choisie ci-dessus sert de solution de rechange.</value>
+  </data>
 </root>

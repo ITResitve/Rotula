@@ -315,6 +315,7 @@ public static class LabelDpiConverter
         var n = new ImageElement
         {
             Source = im.Source, // immutable, safe to share; re-dithered at the new size by ImageProcessor
+            SourceTemplate = im.SourceTemplate,
             Dither = im.Dither,
             Threshold = im.Threshold,
             Invert = im.Invert,

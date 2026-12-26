@@ -7197,4 +7197,10 @@ Zgoščena vrednost za apiKeyHashes v nastavitveni datoteki: {1}</value>
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Preoblikujte natisnjeno besedilo: vsak * vzame naslednji znak vrednosti, vsi drugi znaki pa se natisnejo, kot so zapisani. Primer: **C - ** /*/ spremeni AD951 v ADC - 95 /1/. Pri črtnih kodah se spremeni samo berljiva vrstica (pokončna koda s poreklom zgoraj levo); kodirani podatek ostane enak.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Datoteka slike ({{spremenljivka}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Pot do slike za spremenljivo sliko; {{ime}} se zamenja za vsak zapis. Če datoteka manjka ali je ni mogoče prebrati, se uporabi zgoraj izbrana slika kot nadomestna.</value>
+  </data>
 </root>

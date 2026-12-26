@@ -237,6 +237,8 @@ public static class LabelDocumentAdapter
 
     private static RenderElement? Map(LabelDocument doc, LabelElement e, IReadOnlyDictionary<string, string>? data, List<ValidationIssue> issues, bool showEmptyValues = false)
     {
+        // A variable image picks its file for this record before the size checks and the placeholder decision below.
+        if (e is ImageElement variableImage) e = Rotula.Core.Imaging.ImageFileSource.Resolve(variableImage, doc, data);
         var rotation = ToRotation(e.Rotation ?? doc.DefaultRotation);
         bool typeset = e.OriginKind == FieldOriginKind.Typeset;
 

@@ -53,7 +53,7 @@ public static class ElementCloner
                 break;
             case ImageElement im:
                 // GrayscaleBitmap is immutable, so the pixels can be shared between copies.
-                c = new ImageElement { Source = im.Source, WidthDots = im.WidthDots, HeightDots = im.HeightDots, Dither = im.Dither, Threshold = im.Threshold, Invert = im.Invert };
+                c = new ImageElement { Source = im.Source, SourceTemplate = im.SourceTemplate, WidthDots = im.WidthDots, HeightDots = im.HeightDots, Dither = im.Dither, Threshold = im.Threshold, Invert = im.Invert };
                 break;
             case RawZplElement raw:
                 // Imported ZPL that the designer cannot interpret; it must survive copies and undo snapshots untouched.

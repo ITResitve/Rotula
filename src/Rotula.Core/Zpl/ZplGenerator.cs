@@ -429,7 +429,7 @@ public static class ZplGenerator
             case EllipseElement el: return EmitEllipse(doc, el, at, issues);
             case DiagonalLineElement dl: return EmitDiagonal(doc, dl, at, issues);
             case SymbolElement sy: return EmitSymbol(doc, sy, at, issues);
-            case ImageElement img: return EmitImage(doc, img, at, issues);
+            case ImageElement img: return EmitImage(doc, img, at, data, issues);
             // Imported content the designer cannot model is written back unchanged.
             case RawZplElement raw: return raw.Zpl.Length == 0 ? null : raw.Zpl;
             case RecallPlaceholderElement recall:
@@ -798,8 +798,9 @@ public static class ZplGenerator
         return Origin(c, at) + Invariant($"^GC{c.DiameterDots},{c.ThicknessDots},{ColorChar(c.Color)}^FS");
     }
 
-    private static string? EmitImage(LabelDocument doc, ImageElement img, (int X, int Y) at, List<ValidationIssue> issues)
+    private static string? EmitImage(LabelDocument doc, ImageElement img, (int X, int Y) at, IReadOnlyDictionary<string, string>? data, List<ValidationIssue> issues)
     {
+        img = Rotula.Core.Imaging.ImageFileSource.Resolve(img, doc, data);
         if (img.Source is null)
         {
             issues.Add(new ValidationIssue(ValidationSeverity.Error, "Image.Source.Missing", img.Id));

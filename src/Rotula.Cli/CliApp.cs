@@ -76,6 +76,8 @@ internal sealed class CliHost
 /// <summary>The <c>rotula</c> commands: print, status, printers, new-key, serve, help, version.</summary>
 internal static class CliApp
 {
+    static CliApp() => Rotula.Core.Imaging.ImageFileSource.Loader ??= Rotula.Rendering.SkiaImageFileLoader.Load;
+
     /// <summary>Runs one command line and returns the exit code. Never throws for a user or printer problem.</summary>
     public static async Task<int> RunAsync(string[] args, CliHost host, CancellationToken ct = default)
     {

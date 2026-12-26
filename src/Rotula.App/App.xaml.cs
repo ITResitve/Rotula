@@ -20,6 +20,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Variable images: the file at the record's path is decoded by Skia into the same luminance bitmap as a static image.
+        Rotula.Core.Imaging.ImageFileSource.Loader ??= Rotula.Rendering.SkiaImageFileLoader.Load;
         // --register-links / --unregister-links: make this copy of Rotula the handler of rotula: links for this user.
         if (TryHandleLinkRegistration(e.Args)) return;
         // Tooltips appear after a short, comfortable pause (the attached property must be overridden once for all elements).

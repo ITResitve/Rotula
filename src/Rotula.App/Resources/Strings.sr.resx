@@ -7197,4 +7197,10 @@ Haš koji treba dodati u apiKeyHashes u datoteci podešavanja: {1}</value>
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Preoblikujte štampani tekst: svaka * preuzima sledeći znak vrednosti, a svi ostali znakovi se štampaju kako su napisani. Primer: **C - ** /*/ pretvara AD951 u ADC - 95 /1/. Kod bar kodova to menja samo čitljivu liniju (uspravni bar kod sa ishodištem gore levo); kodirani podaci ostaju isti.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Datoteka slike ({{promenljiva}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Put do slike za promenljivu sliku; {{ime}} se menja za svaki zapis. Ako datoteka nedostaje ili se ne može pročitati, koristi se gore izabrana slika kao zamena.</value>
+  </data>
 </root>

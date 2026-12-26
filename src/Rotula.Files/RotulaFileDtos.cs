@@ -642,6 +642,8 @@ public sealed class ImageElementDto : ElementDto
     public int Threshold { get; set; } = 128;
     /// <summary>Invert.</summary>
     public bool Invert { get; set; }
+    /// <summary>Path template of a variable image, or null for the static source. Format version 14.</summary>
+    public string? SourceTemplate { get; set; }
 }
 
 /// <summary>Serialized raw ZPL (imported commands the designer does not interpret, kept verbatim). Needs format version 3.</summary>

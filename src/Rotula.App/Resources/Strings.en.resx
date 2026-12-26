@@ -7197,4 +7197,10 @@ Hash to add to apiKeyHashes in the settings file: {1}</value>
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Reformat the printed text: every * takes the next character of the value and all other characters print as written. Example: **C - ** /*/ turns AD951 into ADC - 95 /1/. For barcodes this changes only the human-readable line (upright barcode at the top-left origin); the encoded data stays the same.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Image file ({{variable}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Path of the image for a variable image; {{name}} is replaced for every record. When the file is missing or unreadable, the image chosen above is used as the fallback.</value>
+  </data>
 </root>

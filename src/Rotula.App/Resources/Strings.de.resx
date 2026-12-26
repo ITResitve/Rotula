@@ -7197,4 +7197,10 @@ Hash für apiKeyHashes in der Einstellungsdatei: {1}</value>
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Formatiert den gedruckten Text neu: Jedes * übernimmt das nächste Zeichen des Werts, alle anderen Zeichen werden unverändert gedruckt. Beispiel: **C - ** /*/ macht aus AD951 ADC - 95 /1/. Bei Barcodes ändert dies nur die Klartextzeile (aufrechter Barcode mit Ursprung oben links); die codierten Daten bleiben gleich.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Bilddatei ({{Variable}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Pfad des Bildes für ein variables Bild; {{name}} wird für jeden Datensatz ersetzt. Fehlt die Datei oder ist sie unlesbar, gilt das oben gewählte Bild als Ersatz.</value>
+  </data>
 </root>

@@ -290,6 +290,9 @@ public sealed partial class PropertyPanelViewModel : ObservableObject
             case ImageElement:
                 Rows.Add(new HeadingRow("Panel.Image"));
                 Rows.Add(new ActionRow("Prop.ChooseImage", () => { _replaceImage(id); }));
+                Rows.Add(new TextRow("Prop.ImageFile", () => El<ImageElement>(id).SourceTemplate ?? string.Empty,
+                    v => Edit<ImageElement>(id, "Prop.ImageFile", e => e.SourceTemplate = string.IsNullOrWhiteSpace(v) ? null : v.Trim()),
+                    maxLength: 1024, hintKey: "Prop.ImageFile.Hint"));
                 AddInt<ImageElement>(id, "Prop.Width", e => e.WidthDots, (e, v) => e.WidthDots = v, 0, 32000);
                 AddInt<ImageElement>(id, "Prop.Height", e => e.HeightDots, (e, v) => e.HeightDots = v, 0, 32000);
                 AddEnum<ImageElement, ImageDitherMode>(id, "Prop.Dither", e => e.Dither, (e, v) => e.Dither = v);

@@ -7197,4 +7197,10 @@ Hash que debe agregar a apiKeyHashes en el archivo de configuración: {1}</value
   <data name="Prop.ContentMask.Hint" xml:space="preserve">
     <value>Reformatea el texto impreso: cada * toma el siguiente carácter del valor y todos los demás caracteres se imprimen tal cual. Ejemplo: **C - ** /*/ convierte AD951 en ADC - 95 /1/. En los códigos de barras esto cambia solo la línea legible (código vertical con el origen arriba a la izquierda); los datos codificados siguen igual.</value>
   </data>
+  <data name="Prop.ImageFile" xml:space="preserve">
+    <value>Archivo de imagen ({{variable}})</value>
+  </data>
+  <data name="Prop.ImageFile.Hint" xml:space="preserve">
+    <value>Ruta de la imagen para una imagen variable; {{nombre}} se sustituye en cada registro. Si falta el archivo o no se puede leer, se usa como respaldo la imagen elegida arriba.</value>
+  </data>
 </root>

@@ -521,6 +521,21 @@ public sealed class ImageElement : LabelElement
     public int Threshold { get; set; } = 128;
     /// <summary>Swap black and white before reduction.</summary>
     public bool Invert { get; set; }
+
+    /// <summary>
+    /// Path template of a variable image, or null for the static <see cref="Source"/>. Placeholders such as
+    /// <c>C:\\pics\\{{sku}}.png</c> are filled in for every record; the file at the resulting path is converted to dots.
+    /// When the file cannot be read (or the path is empty) the static <see cref="Source"/> is used as the fallback.
+    /// </summary>
+    public string? SourceTemplate { get; set; }
+
+    /// <summary>A copy of this element using another source bitmap (the settings and the identity stay the same).</summary>
+    public ImageElement WithSource(Imaging.GrayscaleBitmap source)
+    {
+        var copy = (ImageElement)MemberwiseClone();
+        copy.Source = source;
+        return copy;
+    }
 }
 
 /// <summary>
