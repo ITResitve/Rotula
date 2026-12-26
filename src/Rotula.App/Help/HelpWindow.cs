@@ -119,24 +119,14 @@ internal sealed class HelpWindow : Window
         return doc;
     }
 
-    /// <summary>A paragraph with **bold** spans (raw Markdown-like notation in the topic text).</summary>
+    /// <summary>A paragraph of the topic text (plain text; the mask examples must keep their asterisks).</summary>
     private static Paragraph MakeParagraph(string text, double size, bool bold, Thickness margin)
     {
-        var p = new Paragraph { FontSize = size, Margin = margin };
+        var p = new Paragraph(new Run(text)) { FontSize = size, Margin = margin };
         if (bold) p.FontWeight = FontWeights.Bold;
-        int at = 0;
-        while (at < text.Length)
-        {
-            int open = text.IndexOf("**", at, StringComparison.Ordinal);
-            if (open < 0) { p.Inlines.Add(new Run(text[at..])); break; }
-            if (open > at) p.Inlines.Add(new Run(text[at..open]));
-            int close = text.IndexOf("**", open + 2, StringComparison.Ordinal);
-            if (close < 0) { p.Inlines.Add(new Run(text[open..])); break; }
-            p.Inlines.Add(new Run(text[(open + 2)..close]) { FontWeight = FontWeights.Bold });
-            at = close + 2;
-        }
         return p;
     }
+
 }
 
 /// <summary>F1 on any window: chooses the help topic from the selected object or the window type and opens the help.</summary>

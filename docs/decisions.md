@@ -816,5 +816,15 @@ never stops printing: the fallback is used. The path template is saved by format
 label setup and keyboard shortcuts) in Slovenian and English. `HelpHook.Install()` registers a class handler on every `Window` for
 `PreviewKeyDown`; F1 is handled before the focused control sees it. `TopicFor` picks the topic from the one selected element on the main window
 (multiple objects → arranging; text, barcode, image and other objects map to their own topics) or from the dialog's type; unknown windows get the
-overview. `HelpWindow` is a small window with the topic list and a `FlowDocument` made from the small markup (#, ##, -, **bold**); it is reused while
+overview. `HelpWindow` is a small window with the topic list and a `FlowDocument` made from the small markup (#, ## and - bullets; plain text, so mask examples keep their asterisks); it is reused while
 open and closed with Escape. The text is embedded, so F1 needs no network.
+
+
+## The online manual (docs/help)
+The built-in help is the single source of truth. `tools/gen-help-site.py` parses the two dictionaries in `HelpCatalog.cs` and writes a static,
+offline-capable site: a language landing page, `sl/index.html` and `en/index.html` with one section per topic (id equals the topic id, so
+deep links and the future "open online" button use `sl/#text`, `en/#images`, ...), a stylesheet and a small client-side search. There are no
+external fonts, scripts or tracking. `.github/workflows/pages.yml` uploads `docs/help` as the GitHub Pages artifact when main changes it (Pages
+must be set to the GitHub Actions source once in the repository settings); alternatively the folder is copied to the website under
+`/rotula/navodila/`. `HelpSiteTests` checks that every topic in both languages is present on the generated page. Help bodies are rendered as plain
+text after the heading/bullet parsing, so content-mask examples such as `**C - ** /*/` keep their asterisks.
