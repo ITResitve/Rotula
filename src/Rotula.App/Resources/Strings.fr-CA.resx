@@ -7203,4 +7203,10 @@ Hachage à ajouter dans apiKeyHashes du fichier de paramètres : {1}</value>
   <data name="Prop.ImageFile.Hint" xml:space="preserve">
     <value>Chemin de l’image pour une image variable; {{nom}} est remplacé pour chaque enregistrement. Si le fichier manque ou est illisible, l’image choisie ci-dessus sert de solution de rechange.</value>
   </data>
+  <data name="Menu.HelpGuide" xml:space="preserve">
+    <value>Aide (F1)</value>
+  </data>
+  <data name="Help.WindowTitle" xml:space="preserve">
+    <value>Aide de Rotula</value>
+  </data>
 </root>

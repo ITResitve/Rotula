@@ -809,3 +809,12 @@ registered, the element keeps its static `ImageElement.Source`, which is therefo
 same picture. ZPL has no variable filename in `^XG` (the recalled name is a fixed 1–8 character parameter), hence the per-record ^GF embedding.
 The App and CLI register `SkiaImageFileLoader` (PNG/JPEG/BMP/GIF/WebP) once at start. Files are read only when a label is rendered and a failed read
 never stops printing: the fallback is used. The path template is saved by format version 14; older builds refuse the file.
+
+
+## Context help (F1)
+`HelpCatalog` holds written topics for the designer (overview, text, barcodes, images, shapes, arranging, variables/expressions, data merge, ZPL, printing,
+label setup and keyboard shortcuts) in Slovenian and English. `HelpHook.Install()` registers a class handler on every `Window` for
+`PreviewKeyDown`; F1 is handled before the focused control sees it. `TopicFor` picks the topic from the one selected element on the main window
+(multiple objects → arranging; text, barcode, image and other objects map to their own topics) or from the dialog's type; unknown windows get the
+overview. `HelpWindow` is a small window with the topic list and a `FlowDocument` made from the small markup (#, ##, -, **bold**); it is reused while
+open and closed with Escape. The text is embedded, so F1 needs no network.

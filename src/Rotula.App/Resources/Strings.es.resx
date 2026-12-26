@@ -7203,4 +7203,10 @@ Hash que debe agregar a apiKeyHashes en el archivo de configuración: {1}</value
   <data name="Prop.ImageFile.Hint" xml:space="preserve">
     <value>Ruta de la imagen para una imagen variable; {{nombre}} se sustituye en cada registro. Si falta el archivo o no se puede leer, se usa como respaldo la imagen elegida arriba.</value>
   </data>
+  <data name="Menu.HelpGuide" xml:space="preserve">
+    <value>Ayuda (F1)</value>
+  </data>
+  <data name="Help.WindowTitle" xml:space="preserve">
+    <value>Ayuda de Rotula</value>
+  </data>
 </root>

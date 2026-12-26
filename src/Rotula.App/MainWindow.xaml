@@ -274,6 +274,8 @@
       </MenuItem>
 
       <MenuItem Header="{loc:T Menu.Help}">
+        <MenuItem Header="{loc:T Menu.HelpGuide}" Click="OnHelp" InputGestureText="F1" />
+        <Separator />
         <!-- Opt-in: off until the user ticks it (or a policy decides; the entry is then disabled with a note). -->
         <MenuItem Header="{loc:T Update.Menu}" IsCheckable="True" IsChecked="{Binding UpdateCheckEnabled, Mode=TwoWay}" IsEnabled="{Binding CanChangeUpdateCheck}"
                   ToolTip="{loc:T Update.Menu.Tip}" ToolTipService.ShowOnDisabled="True" />

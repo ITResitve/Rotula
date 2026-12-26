@@ -20,6 +20,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // F1 opens the built-in context help on every window; the content is local, so it also works without a network.
+        Rotula.App.Help.HelpHook.Install();
         // Variable images: the file at the record's path is decoded by Skia into the same luminance bitmap as a static image.
         Rotula.Core.Imaging.ImageFileSource.Loader ??= Rotula.Rendering.SkiaImageFileLoader.Load;
         // --register-links / --unregister-links: make this copy of Rotula the handler of rotula: links for this user.

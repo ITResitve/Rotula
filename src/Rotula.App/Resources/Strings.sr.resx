@@ -7203,4 +7203,10 @@ Haš koji treba dodati u apiKeyHashes u datoteci podešavanja: {1}</value>
   <data name="Prop.ImageFile.Hint" xml:space="preserve">
     <value>Put do slike za promenljivu sliku; {{ime}} se menja za svaki zapis. Ako datoteka nedostaje ili se ne može pročitati, koristi se gore izabrana slika kao zamena.</value>
   </data>
+  <data name="Menu.HelpGuide" xml:space="preserve">
+    <value>Pomoć (F1)</value>
+  </data>
+  <data name="Help.WindowTitle" xml:space="preserve">
+    <value>Rotula pomoć</value>
+  </data>
 </root>

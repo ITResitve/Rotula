@@ -7203,4 +7203,10 @@ Hash für apiKeyHashes in der Einstellungsdatei: {1}</value>
   <data name="Prop.ImageFile.Hint" xml:space="preserve">
     <value>Pfad des Bildes für ein variables Bild; {{name}} wird für jeden Datensatz ersetzt. Fehlt die Datei oder ist sie unlesbar, gilt das oben gewählte Bild als Ersatz.</value>
   </data>
+  <data name="Menu.HelpGuide" xml:space="preserve">
+    <value>Hilfe (F1)</value>
+  </data>
+  <data name="Help.WindowTitle" xml:space="preserve">
+    <value>Rotula-Hilfe</value>
+  </data>
 </root>

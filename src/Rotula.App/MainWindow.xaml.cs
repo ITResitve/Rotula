@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Rotula.App.Help;
 using Rotula.App.Localization;
 using Rotula.App.Views;
 using Rotula.App.ViewModels;
@@ -44,6 +45,8 @@ public partial class MainWindow : Window
             await viewModel.Printer.RefreshPrintersAsync();
         };
     }
+
+    private void OnHelp(object sender, RoutedEventArgs e) => HelpWindow.Open(this, HelpHook.TopicFor(this));
 
     /// <summary>Keeps the view-model's caret position current, so the hint line under the ZPL editor follows the caret.</summary>
     private void ZplEditor_SelectionChanged(object sender, RoutedEventArgs e) => _vm.ZplSource.CaretIndex = ZplEditor.CaretIndex;

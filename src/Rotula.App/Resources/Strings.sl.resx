@@ -7203,4 +7203,10 @@ Zgoščena vrednost za apiKeyHashes v nastavitveni datoteki: {1}</value>
   <data name="Prop.ImageFile.Hint" xml:space="preserve">
     <value>Pot do slike za spremenljivo sliko; {{ime}} se zamenja za vsak zapis. Če datoteka manjka ali je ni mogoče prebrati, se uporabi zgoraj izbrana slika kot nadomestna.</value>
   </data>
+  <data name="Menu.HelpGuide" xml:space="preserve">
+    <value>Pomoč (F1)</value>
+  </data>
+  <data name="Help.WindowTitle" xml:space="preserve">
+    <value>Pomoč za Rotulo</value>
+  </data>
 </root>
