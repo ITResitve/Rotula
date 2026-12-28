@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should I do when a barcode is missing or will not scan? – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../sl/kb/koda-ne-deluje.html">Slovensko</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Back to Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Getting started</span><a href="prva-etiketa.html">How do I create my first label with text and a barcode?</a></div><div class="kb-nav__group"><span>Barcodes, QR and GS1</span><a href="ean13-se-skenira.html">How do I print an EAN-13 that scans correctly?</a></div><div class="kb-nav__group"><span>Data and variables</span><a href="excel-vec-etiket.html">How do I import Excel or CSV and print several labels?</a><a href="spremenljivke-in-stevci.html">How do I use variables, counters and print-time prompts?</a></div><div class="kb-nav__group"><span>Text, images and appearance</span><a href="pisave-sumniki.html">How do I use Windows fonts, accented characters and rich text?</a><a href="spremenljiva-slika.html">How do I use a variable image with a fallback image?</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">How do I import an existing ZPL file and export it again?</a></div><div class="kb-nav__group"><span>Printing and troubleshooting</span><a href="velikost-dpi.html">How do I set the label size, DPI and margins?</a><a href="koda-ne-deluje.html" class="active" aria-current="page">What should I do when a barcode is missing or will not scan?</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Printing and troubleshooting</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Printing and troubleshooting · How-To</p>
+    <h1>What should I do when a barcode is missing or will not scan?</h1>
+    <p class="lead">Five checks, from invalid input to a print that is too light.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>There is no barcode in the preview, an error is shown, or the scanner cannot read the printed code.</p></section>
+    <section class="kb-block kb-solution"><h2>Solution</h2><p>Usually the value is not valid for the selected symbology, or the printed code is too small or lacks contrast.</p><ol class="kb-steps"><li><strong>Check the symbology and value</strong><p>EAN-13 needs 12 or 13 digits, Code 39 only its allowed characters, and GS1-128 application identifiers such as <code>(01)...</code>. For mixed text choose Code 128 or QR.</p></li><li><strong>Open Review/Problems</strong><p>A red error blocks printing; an orange warning flags potential scan quality. Click the warning or press F1 for an explanation.</p></li><li><strong>Check empty variables</strong><p>If a value is empty the sample may be used. With a data table, check the column name and whether the row is selected.</p></li><li><strong>Increase module and height</strong><p>Narrow bars can blur together on a thermal printer. Increase the module, height or printer resolution and check that the printhead is clean.</p></li><li><strong>Print a test label</strong><p>Check darkness, speed and media calibration. Then scan the same code with the reader you use in practice.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Check these too</h2><ul><li>The value suits the selected barcode type.</li><li>The code is not too small for the DPI.</li><li>The print is dark and clean enough.</li><li>The white quiet zone around the code is unobstructed.</li></ul></section>
+    <section class="kb-related"><h2>Related articles</h2><div class="kb-related-grid"><a class="kb-related-card" href="ean13-se-skenira.html"><strong>How do I print an EAN-13 that scans correctly?</strong><span>Why EAN-13 is blank, too large or unreadable, and what to check.</span></a><a class="kb-related-card" href="velikost-dpi.html"><strong>How do I set the label size, DPI and margins?</strong><span>Why a printed label comes out too small, too large or clipped.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#barcodes">Detailed reference in the manual →</a></p>
+  </article>
+  <footer><a href="../index.html">Back to Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kako uvozim Excel ali CSV in natisnem več etiket – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../en/kb/excel-vec-etiket.html">English</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Nazaj na Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Prvi koraki</span><a href="prva-etiketa.html">Kako naredim prvo etiketo z besedilom in črtno kodo</a></div><div class="kb-nav__group"><span>Črtne kode, QR in GS1</span><a href="ean13-se-skenira.html">Kako natisnem EAN-13, ki se pravilno skenira</a></div><div class="kb-nav__group"><span>Podatki in spremenljivke</span><a href="excel-vec-etiket.html" class="active" aria-current="page">Kako uvozim Excel ali CSV in natisnem več etiket</a><a href="spremenljivke-in-stevci.html">Kako uporabim spremenljivke, števce in vprašanja ob tiskanju</a></div><div class="kb-nav__group"><span>Besedilo, slike in videz</span><a href="pisave-sumniki.html">Kako uporabim pisave Windows, šumnike in bogato besedilo</a><a href="spremenljiva-slika.html">Kako uporabim spremenljivo sliko z nadomestno sliko</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">Kako uvozim obstoječi ZPL in ga izvozim nazaj</a></div><div class="kb-nav__group"><span>Tiskanje in odpravljanje težav</span><a href="velikost-dpi.html">Kako nastavim velikost etikete, DPI in robove</a><a href="koda-ne-deluje.html">Kaj storim, ko se koda ne izriše ali je bralnik ne prebere</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Podatki in spremenljivke</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Podatki in spremenljivke · How-To</p>
+    <h1>Kako uvozim Excel ali CSV in natisnem več etiket</h1>
+    <p class="lead">Vsaka izbrana vrstica tabele postane ena etiketa.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>Imate seznam izdelkov v CSV ali Excelu in želite iz vsake vrstice natisniti svojo etiketo.</p></section>
+    <section class="kb-block kb-solution"><h2>Rešitev</h2><p>Povežite stolpce s spremenljivkami. Vsaka izbrana vrstica postane ena etiketa, podatki pa ostanejo v izvirni datoteki.</p><ol class="kb-steps"><li><strong>Pripravite tabelo</strong><p>Prva vrstica naj vsebuje imena stolpcev. Za šumnike shranite CSV v UTF-8; v Excelu uporabite datoteko <code>.xlsx</code>.</p></li><li><strong>Naložite podatke</strong><p>Odprite Tiskalnik → Združevanje podatkov in izberite CSV, Excel ali povezavo do baze. Pri CSV preverite ločilo in možnost, da prva vrstica vsebuje imena stolpcev.</p></li><li><strong>Povežite stolpce</strong><p>V zavihku Spremenljivke / Mapping povežite stolpec <code>SKU</code> s spremenljivko <code>{{sku}}</code>. Če se imena ujemajo, se povezava nastavi samodejno.</p></li><li><strong>Izberite vrstice in kopije</strong><p>V zavihku Zapiski izberite želene vrstice, v Kopije in opravila pa določite število kopij na zapis. Preverite predogled ene vrstice.</p></li><li><strong>Natisnite</strong><p>Zaženite tisk ali predogled. Težave po posameznih vrsticah so prikazane v Check and print / Zapiski.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Preverite še</h2><ul><li>Stolpci se imenujejo enako kot spremenljivke.</li><li>Tabela je dostopna na poti, ki je zapisana v etiketi.</li><li>Vsi izbrani zapisi imajo veljavne vrednosti.</li><li>Podatki se ne shranijo v datoteko .rotula.</li></ul></section>
+    <section class="kb-related"><h2>Sorodni članki</h2><div class="kb-related-grid"><a class="kb-related-card" href="spremenljivke-in-stevci.html"><strong>Kako uporabim spremenljivke, števce in vprašanja ob tiskanju</strong><span>Ista etiketa, a drug izdelek, cena ali zaporedna številka za vsak izpis.</span></a><a class="kb-related-card" href="velikost-dpi.html"><strong>Kako nastavim velikost etikete, DPI in robove</strong><span>Zakaj je natisnjena etiketa premajhna, prevelika ali odrezana.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#data">Podrobna referenca v priročniku →</a></p>
+  </article>
+  <footer><a href="../index.html">Nazaj na Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

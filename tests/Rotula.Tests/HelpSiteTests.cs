@@ -18,7 +18,7 @@ public class HelpSiteTests
     [InlineData("en")]
     public void Every_topic_from_the_app_has_its_section_on_the_help_site(string language)
     {
-        string html = File.ReadAllText(Path.Combine(Root(), "docs", "help", language, "index.html"));
+        string html = File.ReadAllText(Path.Combine(Root(), "docs", "help", language, "manual.html"));
         var topics = HelpCatalog.For(language);
         Assert.Equal(12, topics.Count);
         foreach (var topic in topics)
@@ -40,6 +40,28 @@ public class HelpSiteTests
         string sl = File.ReadAllText(Path.Combine(root, "sl", "index.html"));
         Assert.Contains("../en/index.html", sl);
         Assert.Contains("<input id=\"search\"", sl);
-        Assert.Contains("**C - ** /*/", sl); // mask examples keep their asterisks
+        string manual = File.ReadAllText(Path.Combine(root, "sl", "manual.html"));
+        Assert.Contains("<input id=\"search\"", manual);
+        Assert.Contains("**C - ** /*/", manual); // mask examples keep their asterisks
+    }
+
+    [Theory]
+    [InlineData("sl")]
+    [InlineData("en")]
+    public void Knowledge_base_has_a_hub_and_how_to_articles(string language)
+    {
+        string root = Path.Combine(Root(), "docs", "help", language);
+        string hub = File.ReadAllText(Path.Combine(root, "index.html"));
+        Assert.Contains("Knowledge Base · How-To", hub);
+        Assert.Contains("class=\"kb-card\"", hub);
+        Assert.Contains("id=\"search\"", hub);
+        Assert.Contains("manual.html", hub);
+
+        string[] articles = Directory.GetFiles(Path.Combine(root, "kb"), "*.html");
+        Assert.True(articles.Length >= 8);
+        string ean = File.ReadAllText(Path.Combine(root, "kb", "ean13-se-skenira.html"));
+        Assert.Contains("kb-problem", ean);
+        Assert.Contains("class=\"kb-steps\"", ean);
+        Assert.Contains("../manual.html#barcodes", ean);
     }
 }

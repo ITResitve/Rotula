@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotula – referenčni priročnik</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-page="manual">
+<header class="top">
+  <a class="brand" href="index.html">Rotula <span>referenčni priročnik</span></a>
+  <a class="lang" href="../en/manual.html">English</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Teme">
+  <label class="search">Iskanje
+    <input id="search" type="search" placeholder="npr. maska, slika, barcode …" autocomplete="off">
+  </label>
+  <div id="toc">
+<a href="#overview">Pregled in prvi koraki</a>
+<a href="#text">Besedilo, pisave in oblikovanje</a>
+<a href="#barcodes">Črtne kode in QR / GS1</a>
+<a href="#images">Slike, spremenljive slike in nadomestna slika</a>
+<a href="#shapes">Oblike, črte in druga grafika</a>
+<a href="#arrange">Izbiranje, premikanje, poravnava in zaklep</a>
+<a href="#variables">Spremenljivke, vprašanja in izračuni</a>
+<a href="#data">Združevanje podatkov (CSV, XLSX, baza)</a>
+<a href="#zpl">ZPL: uvoz, izvoz, šablone in popravki</a>
+<a href="#printing">Tiskanje, predogled in izvoz</a>
+<a href="#label-setup">Lastnosti etikete in merila</a>
+<a href="#keyboard">Bljižnjice na tipkovnici</a>
+  </div>
+  <p class="hint">Pritisni F1 v aplikaciji in odprla se bo pomoč za to, kar trenutno urejaš.</p>
+</nav>
+<main id="content">
+<p class="kb-back"><a href="index.html">← Knowledge Base / How-To</a></p>
+<section id="overview">
+<h1>Pregled in prvi koraki</h1>
+<h1>Pregled oblikovalnika</h1>
+<p class="p">F1 odpre pomoč za del, ki ga trenutno uporabljate: izbrano besedilo, črtno kodo, sliko, več objektov, okno za podatke, tiskanje …</p>
+<h2>Prvi koraki</h2>
+<ul>
+<li>Orodja so v stolpcu na levi. Klikni orodje (Besedilo, Črtna koda, Slika, pravokotnik …) in nato klikni na etiketo, da predmet dodaš.</li>
+<li>Predmet izbereš s klikom. Shift+klik doda še en predmet v izbor. Klik in vlečenje po praznem prostoru naredi pravokotni izbor.</li>
+<li>Izbor premakneš z miško ali s puščicami: ena puščica = ena pika, Shift+puščica = osem pik. Delete izbriše izbrane predmete (razen zaklenjenih).</li>
+<li>Lastnosti izbranega predmeta so na desni. Vsaka sprememba se takoj pokaže na platnu in jo lahko vrneš z Razveljavi (Ctrl+Z).</li>
+<li>Meni Pogled ima mrežo, pripenjanje, ravnila in povečavo. Meni Uredi ima kopiranje, lepljenje, podvajanje, poravnavo in vrstni red.</li>
+<li>Plasti in Seznam objektov kažeta vse predmete na etiketi. Z gumbi gor/dol spremeniš vrstni red risanja.</li>
+</ul>
+<h2>Kaj še lahko</h2>
+<ul>
+<li>V lastnostih etikete (ko ni izbran noben predmet) nastaviš širino, višino, DPI, robove, pisavo in kodiranje.</li>
+<li>Slika ima lahko svojo pot s spremenljivkami – poglej temo Slike.</li>
+<li>Besedilo in črtne kode lahko vsebujejo {{spremenljivka}}; poglej temo Spremenljivke in izrazi.</li>
+<li>.rotula je izvirni format. ZPL uvoziš in izvoziš prek menija; Prikaži kodo ZPL pokaže, kaj bo šlo na tiskalnik.</li>
+<li>F1 v oknu za podatke, tiskanje, graditelju GS1/QR ali pri privzetih vrednostih odpre pomoč za tisto okno.</li>
+</ul>
+</section>
+<section id="text">
+<h1>Besedilo, pisave in oblikovanje</h1>
+<h1>Besedilo in pisave</h1>
+<h2>Dodajanje in urejanje</h2>
+<p class="step">1. Klikni orodje za besedilo in nato klikni na etiketo.</p>
+<p class="step">2. V panelu lastnosti v polju Besedilo vpiši besedilo. Lahko vsebuje {{spremenljivka}}; če spremenljivka ni napolnjena, se uporabi vzorec spremenljivke.</p>
+<p class="step">3. Za navadno besedilo na etiketi ne potrebuješ spremenljivke. Surove besede, kot so &lt;b&gt;mleko&lt;/b&gt;, pri pisavi Windows pomenijo odebeljeno besedilo.</p>
+<p class="step">4. Besedilo lahko preimenuješ (polje Ime), ga zakleneš (Zakleni položaj) in mu nastaviš opravilo tiskanja Pogoji tiskanja.</p>
+<h2>Pisave</h2>
+<ul>
+<li>Pisava tiskalnika (npr. 0, A, B) je izrisana v tiskalniku: hitra je in majhna, a nima mehkih oblik in mešanih slogov.</li>
+<li>Pisava Windows (npr. Arial, Calibri) se izriše v sliko (Windows GDI/Skia) in pošlje kot ^GF. Zato jo lahko uporabiš za mehke robove, odebeljeno, poševno, podčrtano in bogato besedilo.</li>
+<li>Višina in širina v pikah (dpi etikete), velikost v točkah pri pisavah Windows, poravnava in slog so v panelu lastnosti.</li>
+<li>Odebeljeno/poševno/podčrtano pri tiskalniški pisavi ZPL ne pozna; Rotula te možnosti ponudi le pri pisavah Windows.</li>
+</ul>
+<h2>Prelom in fitanje</h2>
+<ul>
+<li>Vklopi Prelom besedila (prilagodi besedilo okvirju). Nato nastavi širino okvirja v pikah, največje število vrstic, dodaten razmik med vrsticami in zamik vislice.</li>
+<li>Text fit (koš orodje) lahko besedilo skrči ali poveča višino. Če izklopiš, ostane kot je; izrečeno besedilo se pri tisku odreže.</li>
+<li>Če se besedilo ne ujema, se prikaže oranžen znak/opozorilo; poglej seznam problemov.</li>
+</ul>
+<h2>Maska vsebine</h2>
+<ul>
+<li>Maska spremeni samo izpis, ne shranjenih podatkov. V polju Maska vsebine vsak znak * vzame naslednjo črko vrednosti, ostali znaki ostanejo dobesedno.</li>
+<li>Primer: vrednost AD951 in maska **C - ** /*/ dajeta ADC - 95 /1/.</li>
+<li>Besedilo za zadnjim * se doda na konec. Če zvezdice ni, se dobesedni del izpiše, vrednost pa za njim.</li>
+<li>Maska je dolga največ 200 znakov. Brez maske ostane vse kot prej.</li>
+</ul>
+<h2>Bogato besedilo</h2>
+<ul>
+<li>V besedilu s pisavo Windows lahko uporabiš &lt;b&gt;…&lt;/b&gt; (odebeljeno), &lt;i&gt;…&lt;/i&gt; (poševno) in &lt;u&gt;…&lt;/u&gt; (podčrtano). Oznake se lahko mešajo in segajo preko več vrstic.</li>
+<li>Oznake delujejo tudi v vrednosti, ki jo vrne spremenljivka (npr. allergensbold). Neznane oznake ostanejo navadno besedilo.</li>
+<li>Pri tiskalniški pisavi oznake ostanejo vidne, saj ZPL v enem polju ne more mešati pisav.</li>
+</ul>
+</section>
+<section id="barcodes">
+<h1>Črtne kode in QR / GS1</h1>
+<h1>Črtne kode</h1>
+<h2>Dodajanje</h2>
+<p class="step">1. Klikni orodje za črtno kodo (ali QR) in klikni na etiketo.</p>
+<p class="step">2. V lastnostih izberi Simbologija. Seznam je razvrščen po družinah in kaže ZPL kodo.</p>
+<p class="step">3. V polju Podatki vpiši vrednost, npr. 123456789 ali {{koda}}. Za QR kodo lahko odpreš graditelj vsebine QR (gumb v vrstici Podatki).</p>
+<p class="step">4. Za GS1-128 ali GS1 DataMatrix je na voljo graditelj GS1 (gumb v vrstici Podatki). V graditelju izbiraš aplikacijske identifikatorje in njihove vrednosti.</p>
+<h2>Lastnosti</h2>
+<ul>
+<li>Višina, modul (širina palice), razmerje široko/ozko; pri 2D kodah velikost modula, vrsta, nivo napake, stolpci/vrstice.</li>
+<li>Človeku berljiva vrstica: pri linearnih kodah vklopi “Natisni besedilo …”, izberi nad/pod. To je HRI, ki ga natisne tiskalnik.</li>
+<li>Maska vsebine: pri linearni kodi spremeni samo človeku berljivo vrstico (ne podatka!). Vsak * vzame naslednji znak, npr. AD951 z **C - ** /*/ da ADC - 95 /1/. Deluje pri pokončni kodi (Normal) s poreklom zgoraj levo; pri zasukani kodi in 2D kodah ostane običajen HRI.</li>
+<li>Kontrolni znak: odvisen od simbologije. Pri EAN/UPC ga tiskalnik doda sam. Za izračun uporabi tudi izrazne funkcije eancheck in code39check.</li>
+</ul>
+<h2>Preverjanje</h2>
+<ul>
+<li>Po vnosu se preveri velikost in oblika podatkov. Opozorila in napake so v seznamu problemov; rdeča napaka prepreči tisk, dokler je ne odpraviš.</li>
+<li>Prevelika ali premajhna koda je opozorilo glede kakovosti branja; lahko jo vseeno natisneš.</li>
+<li>Uporabljaj orodje Problems / Preglej; pritisni F1 za to temo tudi ko je izbrana črtna koda.</li>
+</ul>
+</section>
+<section id="images">
+<h1>Slike, spremenljive slike in nadomestna slika</h1>
+<h1>Slike</h1>
+<h2>Statična slika</h2>
+<p class="step">1. Klikni orodje Slika in izberi datoteko (PNG, JPEG, BMP, GIF, WebP …).</p>
+<p class="step">2. V lastnostih nastavi širino in višino v pikah. Če pustiš 0, ostane velikost izvirnika oziroma razmerje.</p>
+<p class="step">3. Dither (npr. Floyd–Steinberg), Threshold in Invert določijo pretvorbo sivin v črno-belo. Točke se preračunajo za tiskalnik (DPI).</p>
+<h2>Spremenljiva slika</h2>
+<ul>
+<li>V polje Datoteka slike ({{spremenljivka}}) vpiši pot s placeholderji, npr. C:\slike\{{sku}}.png.</li>
+<li>Spremenljivka se izpolni za vsak zapis. Datoteka iz poti se naloži in izriše; na platnu in pri tiskanju se prikaže ista slika.</li>
+<li>Podprte so slike, ki jih bere Skia: PNG, JPEG, BMP, GIF, WebP. Datoteka se prebere šele, ko je treba narisati etiketo.</li>
+<li>Če pot ni polna, datoteka ne obstaja ali je ne moreš prebrati, se uporabi statična slika, ki si jo izbral pri gumbu Izberi drugo sliko ... — to je nadomestna slika.</li>
+<li>V ZPL gre slika kot ^GFA (vgrajena grafika) za vsak zapis. ^XG bi znal le priklicati shranjeno grafiko s stalnim imenom, zato ga ne uporabljamo za spremenljive poti.</li>
+</ul>
+<h2>Nasveti</h2>
+<ul>
+<li>Če imaš sliko brez prosojnih delov, uporabi Threshold za jasne robove. Foto slike bolje izgledajo z ditheringom.</li>
+<li>Za slike z veliko pikami je pretvorba počasnejša. Ciljna širina in višina naj bosta čim realnejši glede na tiskalnik.</li>
+</ul>
+</section>
+<section id="shapes">
+<h1>Oblike, črte in druga grafika</h1>
+<h1>Oblike in črte</h1>
+<ul>
+<li>Orodja za pravokotnik, črto, krog, elipso in diagonalo so med orodji na levi. Klikni orodje in nato klikni ali povleci po etiketi.</li>
+<li>V lastnostih nastaviš širino in višino, debelino, barvo (črna/bela) in druge možnosti oblike.</li>
+<li>Obrnjen tisk (Reverse print) izriše lik v nasprotnih barvah in je uporaben za okvirje in poudarke.</li>
+<li>Simboli, uvoženi kot surovi ZPL, in predmeti, shranjeni na tiskalniku, se prikažejo kot nadomestni okviri, ker njihove vsebine Rotula ne pozna.</li>
+<li>Z ukazi Poravnaj, Enakomerno razporedi in vrstnim redom (naprej/nazaj) urediš razporeditev več predmetov.</li>
+<li>Vsa geometrija je v pikanah pri DPI etikete. Ne pozabi, da je točka pri 203 dpi približno 0,125 mm.</li>
+</ul>
+</section>
+<section id="arrange">
+<h1>Izbiranje, premikanje, poravnava in zaklep</h1>
+<h1>Izbiranje in razporejanje</h1>
+<h2>Izbor</h2>
+<ul>
+<li>Klikni predmet. Shift+klik doda ali odvzame predmet iz izbora. Klik na prazno mesto izbor poveča; vlečenje po praznem prostoru izbere pravokotne predmete.</li>
+<li>Meni Uredi → Izberi vse (Ctrl+A) izbere vse predmete. Delete izbriše izbrane, če niso zaklenjeni.</li>
+<li>Zavihek Seznam objektov in Plasti prikazuje vse predmete; klik na vrstico izbere predmet.</li>
+</ul>
+<h2>Premikanje in spreminjanje</h2>
+<ul>
+<li>Vleci izbrane predmete z miško ali uporabi puščice (ena pika) in Shift+puščice (osem pik). S sidri (ankrajem) je predmet vezan na drug predmet ali na etiketo; v lastnostih spremeniš sidro in referenco.</li>
+<li>V meniju Pogled vklopi/izklopi mrežo in pripenjanje. Meni Uredi → Poravnaj (levo, desno, zgoraj, spodaj, sredina) in Enakomerno razporedi (vodoravno/navpično) deluje na več izbranih predmetov.</li>
+<li>Vrstni red risanja: Naprej, Nazaj, Na vrh, Na dno (meni Uredi).</li>
+<li>Obračanje za 90° najdeš v meniju Uredi/Lastnosti; pri vrtljivih oblikah in črtnih kodah upoštevaj, da ZPL nekatere rotacije ne podpira.</li>
+</ul>
+<h2>Zaklep</h2>
+<ul>
+<li>Zakleni položaj v lastnostih prepreči premikanje, spreminjanje velikosti in brisanje z miško ali tipkovnico. Predmet lahko še zmeraj izbereš in mu spremeniš druge lastnosti; odkleni ga z isto kljukico. Zaklep ne vpliva na tisk.</li>
+</ul>
+<h2>Opombe</h2>
+<ul>
+<li>Zgodovina Razveljavi/Ponovi (Ctrl+Z/Ctrl+Y) je po korakih. Spremembe spremenljivk in besedila v enem vnosu so en korak.</li>
+<li>Plasti niso prave skupine. ZPL ne pozna group/ungroup; več objektov urediš z večizborom, poravnavami in vrstnim redom.</li>
+</ul>
+</section>
+<section id="variables">
+<h1>Spremenljivke, vprašanja in izračuni</h1>
+<h1>Spremenljivke</h1>
+<h2>Kaj je spremenljivka</h2>
+<ul>
+<li>Spremenljivka ima ime in vzorec (privzeto vrednost). V besedilo, črtno kodo ali pot slike jo vstaviš z {{ime}}.</li>
+<li>Vzorčna vrednost se pokaže na platnu in se uporabi, če ni podatka iz tabele. Pri tiskanju lahko vprašanja nadomestijo vzorec.</li>
+</ul>
+<h2>Nastavitev</h2>
+<ul>
+<li>Ko ni izbran noben objekt, so v panelu lastnosti pod Spremenljivke vrstice v obliki ime=vzorec, ena na vrstico. Isti gumb Privzete vrednosti ... odpre urejanje privzetih vrednosti.</li>
+<li>Vrednost posamezne spremenljivke lahko spremeniš tudi v vrstici privzete vrednosti. Vrsta spremenljivke (besedilo, datum, števec, vprašanje, izračun) je navedena pod imenom.</li>
+<li>Pri vprašanjih (Question) se pri tiskanju odpre dialog Pred tiskanjem: vpiši odgovor, izberi možnost ali potrdi privzeto. Obvezna polja in vzorec določiš v nastavitvah spremenljivke.</li>
+<li>Datumske spremenljivke lahko uporabljajo računalniško uro ali uro tiskalnika, premike (± dnevi), poslovne dneve in format datuma. Števci imajo začetek, korak in lahko si zapomnijo zadnjo vrednost.</li>
+<li>Globalne spremenljivke ZPL ne podpira; namesto njih uporabi spremenljivke etikete in podatke iz tabele.</li>
+</ul>
+<h2>Uporaba v besedilu</h2>
+<ul>
+<li>Primer: Cena: {{cena}} EUR. Privzeta vrednost cene je lahko 0,00; pri tiskanju jo vprašanje nadomesti.</li>
+<li>Če spremenljivka v podatkovni tabeli ne obstaja, ostane prazna in prikaže se opozorilo; ustvari spremenljivko z istim imenom kot stolpec.</li>
+<li>Za prazno vrednost prikaže oblikovalnik šrafiran okvir z imenom predloge, da objekt ostane klikljiv. To je samo prikaz na platnu, ne natisne se.</li>
+</ul>
+<h2>Izrazi</h2>
+<ul>
+<li>Izračunana spremenljivka ima formulo iz besedila, števil, imen spremenljivk, operatorja &amp; za lepljenje in oklepajev.</li>
+<li>Funkcije: upper, lower, trim, length, left, right, substring, padleft, padright, replace, ifempty, coalesce, concat, join, repeat, title, number, date, fixed, money, percent, mask, lookup, allergens, allergensbold, eancheck, code39check.</li>
+<li>Primeri: number(cena, 'N2', 'sl-SI') da 1.234,50; fixed(cena, 2) da 1234.50; mask(koda, '**-**') da 12-34; lookup('b','a=Alpha;b=Beta') da Beta.</li>
+<li>Formule ne morejo brati datotek, klicati system ukazov ali se vrteti v zanki. Napake kažejo mesto znaka v formuli in razlago.</li>
+</ul>
+</section>
+<section id="data">
+<h1>Združevanje podatkov (CSV, XLSX, baza)</h1>
+<h1>Združevanje podatkov</h1>
+<h2>Podatkovna datoteka</h2>
+<p class="step">1. Meni Tiskalnik → Združevanje podatkov... (ali Odpri podatkovno datoteko...).</p>
+<p class="step">2. Izberi CSV, Excel (.xlsx) ali povezavo do baze. Pri CSV določiš ločilo in ali ima prva vrstica imena stolpcev.</p>
+<p class="step">3. Rotula prebere vrstice; vsaka vrstica bo ena etiketa. Prikazan je predogled izbrane vrstice in število zapisov.</p>
+<h2>Povezava s spremenljivkami</h2>
+<ul>
+<li>Stolpce poveži s spremenljivkami v zavihku Spremenljivke / Mapping. Če se ime stolpca ujema z imenom spremenljivke, se poveže samodejno.</li>
+<li>Če vrednost manjka, ostane vzorčna vrednost; opozorilo pojasni, kateri stolpec manjka.</li>
+<li>Pri števcih, datumih in izračunanih spremenljivkah se vrednosti izračunajo za vsak zapis posebej. Za tiskanje z zaporednimi številkami uporabi števec.</li>
+</ul>
+<h2>Izbor, kopije in deljenje</h2>
+<ul>
+<li>V zavihku Zapiski lahko obkljukaš, katere vrstice se natisnejo. Uporabi filter za iskanje po vrednosti.</li>
+<li>V zavihku Kopije in opravila nastavi kopije na zapis ali skupno količino; pri velikih zbirkah se delo razdeli na več opravil.</li>
+<li>Zavihka Check in print / Zapiski prikazujeta težave po vrsticah. Napake v posamezni vrstici lahko preskočiš ali ustaviš celoten tisk (Invalid record policy).</li>
+</ul>
+<h2>Drugo</h2>
+<ul>
+<li>Podatki se ne shranijo v .rotula; shrani se le pot do datoteke in povezave. Zato datoteka na drugem računalniku mora biti dostopna na enaki poti.</li>
+<li>Če je etiketa vezana na podatkovno bazo, povezavo in poizvedbo nastaviš v pregledu podatkov. Rotula podpira tudi izvajanje poizvedb samo za branje; nevarne funkcije so zavrnjene.</li>
+<li>Za enkratno tiskanje brez tabele uporabi vprašanja (Prompt) pri spremenljivkah.</li>
+</ul>
+</section>
+<section id="zpl">
+<h1>ZPL: uvoz, izvoz, šablone in popravki</h1>
+<h1>ZPL</h1>
+<ul>
+<li>Meni Datoteka → Uvozi ZPL... naloži obstoječo .zpl datoteko. Kar Rotula razume, spremeni v predmete; nerazumljene ukaze ohrani kot surovi ZPL in jih zapiše naprej.</li>
+<li>Prikaži kodo ZPL pokaže ukaze, ki jih Rotula ustvari iz etikete. Urejanje je mogoče za napredne uporabnike; spremembe v urejevalniku veljajo za etiketo do naslednje spremembe oblikovanja.</li>
+<li>Izvoz ZPL (Datoteka → Izvoz → ZPL) zapiše datoteko. Če je etiketa nastala iz .zpl in je nisi spremenil, se shrani izvirnik do potankosti enak (tudi komentarji in presledki).</li>
+<li>Če pri urejanju obstoječe etikete spremeniš en element, Rotula zamenja le njegov blok; ostali ZPL ostane nespremenjen. Če dodaš nov element, zapiše celotno etiketo.</li>
+<li>Možnost View → Ohrani {{spremenljivke}} v ZPL datotekah: ko je vklopljena, {{ime}} ostane v izvozu kot placeholder za drug program. Privzete vrednosti zapiše kot {{ime=vrednost}} ali jih vneseš pri lastnostih spremenljivk.</li>
+<li>Format .rotula shrani ZPL izvirnik (Base64) in preveri prstni odtis; ob nalaganju ga uporabi le, če se ujema z trenutnim oblikovanjem.</li>
+<li>Shranjevanje v obliki shranjenega formata na tiskalniku (^DF/^XF) je napredna možnost; za običajni tisk uporabi Natisni.</li>
+<li>ZPL nima skupin (group/ungroup) in ukrivljenega besedila kot ukazov. Rotula zato teh ne izdeluje. Uporablja lahko le tisto, kar ZPL dejansko zna.</li>
+</ul>
+</section>
+<section id="printing">
+<h1>Tiskanje, predogled in izvoz</h1>
+<h1>Tiskanje in predogled</h1>
+<ul>
+<li>Meni Tiskalnik → Natisni... (Ctrl+P) odpre okno za tisk. Izberi tiskalnik, količino in druge tiskalniške možnosti; potrdi z Natisni.</li>
+<li>Če je etiketa iz podatkovne tabele, lahko natisneš le izbrane zapise, kopije na zapis in po želji izvedeš predogled.</li>
+<li>Predogled pokaže, kako bo etiketa natisnjena. Če se slika na platnu razlikuje od predogleda, preveri pisave Windows (izris kot slika), dithering slike in opcijo prikaza napak.</li>
+<li>Izvoz: Datoteka → Izvoz → Slika PNG, Slika JPEG ali Dokument PDF. PDF je vektorski, kjer je mogoče; Windows pisave in slike so vgrajene kot slike.</li>
+<li>Listi z etiketami (PDF) razporedijo več etiket na stran lista. V Sheet Layout nastaviš stolpce, vrstice, robove in vodila.</li>
+<li>V Tiskalnik → Odpri tiskalno postajo... lahko pripraviš postajo za večkratno tiskanje brez urejanja etikete. PIN in ostale nastavitve so v istem meniju.</li>
+<li>Če se prikazuje opozorilo o decimalni vejici ali merjenju, preveri jezik in merske enote. Težave so v seznamu problemov, F1 ob izbrani etiketi pokaže navodila za izbran objekt.</li>
+</ul>
+</section>
+<section id="label-setup">
+<h1>Lastnosti etikete in merila</h1>
+<h1>Lastnosti etikete</h1>
+<ul>
+<li>Klikni na prazno mesto etikete, da panel lastnosti pokaže lastnosti etikete (ali meni Etiketa → Lastnosti etikete).</li>
+<li>Širina in višina: vpiši vrednost in izberi enoto (mm, palce, pike). DPI je ločljivost tiskalnika (203, 300, 600 …) in vpliva na število pik.</li>
+<li>Robovi (levo, zgoraj, desno, spodaj) premaknejo vsebino znotraj etikete. Velikost etikete je vedno v pikanah pri izbranem DPI.</li>
+<li>Privzeta pisava: nadrejena pisava za besedila, ki nimajo svoje. Privzeti zasuk velja za predmete, ki nimajo svojega kota.</li>
+<li>Kodiranje: UTF-8 (^CI28), CP850 ali CP1252. Ujema se z znaki, ki jih želiš natisniti. ^CI28 omogoča šumnike.</li>
+<li>Medij in sledenje: vrsta medija (kontinuirano, z etiketami) in način sledenja (premikanje medijev). Te nastavitve gredo v ZPL glavo.</li>
+<li>Print: Quantity (količina), PauseEvery (pavza po N etiketah) in Replicates. Te nastavitve se uporabijo pri tiskanju; posamezno lahko spremeniš v dialogu Natisni.</li>
+<li>Zaklep je na posameznem predmetu, ne na etiketi. Lastnosti etikete se shranijo v .rotula in se ne pošiljajo kot ZPL podatki, razen kar je del glave.</li>
+</ul>
+</section>
+<section id="keyboard">
+<h1>Bljižnjice na tipkovnici</h1>
+<h1>Bljižnjice</h1>
+<ul>
+<li>F1 — pomoč za trenutni del programa (ta okna)</li>
+<li>Ctrl+Z / Ctrl+Y — Razveljavi / Ponovi</li>
+<li>Ctrl+C / Ctrl+X / Ctrl+V — Kopiraj / Izreži / Prilepi</li>
+<li>Ctrl+D — Podvoji izbrane predmete</li>
+<li>Ctrl+A — Izberi vse predmete</li>
+<li>Delete — Izbriši izbrane predmete (razen zaklenjenih)</li>
+<li>Puščice — premik izbranega za eno piko; Shift+puščice — za osem pik</li>
+<li>Ctrl+P — Natisni...</li>
+<li>Ctrl+M — Združevanje podatkov...</li>
+<li>Ctrl+S — Shrani; Ctrl+Shift+S — Shrani kot</li>
+<li>Ctrl+N — Nova etiketa; Ctrl+O — Odpri</li>
+<li>Ctrl+plus / Ctrl+minus — povečava; Ctrl+0 ali gumb Prilagodi etiketo oknu — celotna etiketa</li>
+</ul>
+<h2>Miška</h2>
+<ul>
+<li>Shift+klik — dodaj/odvzemi iz izbora</li>
+<li>Vlečenje po praznem prostoru — pravokotni izbor</li>
+<li>Vlečenje ročaja — spremeni velikost, vlečenje predmeta — premik</li>
+<li>Dvoklik na predmet — odpre njegovo glavno lastnost (kjer je na voljo)</li>
+<li>Če je zaklep vklopljen, premikanje/skupinsko spreminjanje ne deluje. Odkleni ga v lastnostih.</li>
+</ul>
+</section>
+<footer>Vir: vgrajena pomoč aplikacije Rotula (F1). Vsebina je na voljo tudi brez povezave.</footer>
+</main>
+</div>
+<script src="../app.js"></script>
+</body>
+</html>

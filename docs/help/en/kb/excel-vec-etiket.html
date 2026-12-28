@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I import Excel or CSV and print several labels? – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../sl/kb/excel-vec-etiket.html">Slovensko</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Back to Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Getting started</span><a href="prva-etiketa.html">How do I create my first label with text and a barcode?</a></div><div class="kb-nav__group"><span>Barcodes, QR and GS1</span><a href="ean13-se-skenira.html">How do I print an EAN-13 that scans correctly?</a></div><div class="kb-nav__group"><span>Data and variables</span><a href="excel-vec-etiket.html" class="active" aria-current="page">How do I import Excel or CSV and print several labels?</a><a href="spremenljivke-in-stevci.html">How do I use variables, counters and print-time prompts?</a></div><div class="kb-nav__group"><span>Text, images and appearance</span><a href="pisave-sumniki.html">How do I use Windows fonts, accented characters and rich text?</a><a href="spremenljiva-slika.html">How do I use a variable image with a fallback image?</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">How do I import an existing ZPL file and export it again?</a></div><div class="kb-nav__group"><span>Printing and troubleshooting</span><a href="velikost-dpi.html">How do I set the label size, DPI and margins?</a><a href="koda-ne-deluje.html">What should I do when a barcode is missing or will not scan?</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Data and variables</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Data and variables · How-To</p>
+    <h1>How do I import Excel or CSV and print several labels?</h1>
+    <p class="lead">Each selected table row becomes one label.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>You have a product list in CSV or Excel and want to print a separate label from each row.</p></section>
+    <section class="kb-block kb-solution"><h2>Solution</h2><p>Connect columns to variables. Each selected row becomes one label; the data stays in its original file.</p><ol class="kb-steps"><li><strong>Prepare the table</strong><p>The first row should contain column names. Save CSV in UTF-8 if it contains non-ASCII characters; in Excel use <code>.xlsx</code>.</p></li><li><strong>Load the data</strong><p>Open Printer → Data Merge and choose CSV, Excel or a database connection. For CSV, check the delimiter and the option that the first row contains column names.</p></li><li><strong>Map columns to variables</strong><p>In the Variables / Mapping tab, connect the <code>SKU</code> column with the <code>{{sku}}</code> variable. Matching names connect automatically.</p></li><li><strong>Select rows and copies</strong><p>In the Records tab select the rows to print. In Copies and jobs set copies per record and preview one record first.</p></li><li><strong>Print</strong><p>Start the print job or preview. Per-row problems are shown in Check and print / Records.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Check these too</h2><ul><li>Column names match the variable names.</li><li>The table is available at the path saved in the label.</li><li>All selected records have valid values.</li><li>The data itself is not stored inside the .rotula file.</li></ul></section>
+    <section class="kb-related"><h2>Related articles</h2><div class="kb-related-grid"><a class="kb-related-card" href="spremenljivke-in-stevci.html"><strong>How do I use variables, counters and print-time prompts?</strong><span>The same label can show a different product, price or sequence number on every print.</span></a><a class="kb-related-card" href="velikost-dpi.html"><strong>How do I set the label size, DPI and margins?</strong><span>Why a printed label comes out too small, too large or clipped.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#data">Detailed reference in the manual →</a></p>
+  </article>
+  <footer><a href="../index.html">Back to Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

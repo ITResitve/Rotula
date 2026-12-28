@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kako natisnem EAN-13, ki se pravilno skenira – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../en/kb/ean13-se-skenira.html">English</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Nazaj na Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Prvi koraki</span><a href="prva-etiketa.html">Kako naredim prvo etiketo z besedilom in črtno kodo</a></div><div class="kb-nav__group"><span>Črtne kode, QR in GS1</span><a href="ean13-se-skenira.html" class="active" aria-current="page">Kako natisnem EAN-13, ki se pravilno skenira</a></div><div class="kb-nav__group"><span>Podatki in spremenljivke</span><a href="excel-vec-etiket.html">Kako uvozim Excel ali CSV in natisnem več etiket</a><a href="spremenljivke-in-stevci.html">Kako uporabim spremenljivke, števce in vprašanja ob tiskanju</a></div><div class="kb-nav__group"><span>Besedilo, slike in videz</span><a href="pisave-sumniki.html">Kako uporabim pisave Windows, šumnike in bogato besedilo</a><a href="spremenljiva-slika.html">Kako uporabim spremenljivo sliko z nadomestno sliko</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">Kako uvozim obstoječi ZPL in ga izvozim nazaj</a></div><div class="kb-nav__group"><span>Tiskanje in odpravljanje težav</span><a href="velikost-dpi.html">Kako nastavim velikost etikete, DPI in robove</a><a href="koda-ne-deluje.html">Kaj storim, ko se koda ne izriše ali je bralnik ne prebere</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Črtne kode, QR in GS1</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Črtne kode, QR in GS1 · How-To</p>
+    <h1>Kako natisnem EAN-13, ki se pravilno skenira</h1>
+    <p class="lead">Zakaj je EAN-13 prazen, prevelik ali nečitljiv in kaj preveriti.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>Izbrali ste EAN-13, vendar se koda ne izriše, tiskalnik ne natisne pravilne kode ali je bralnik ne prebere.</p></section>
+    <section class="kb-block kb-solution"><h2>Rešitev</h2><p>EAN-13 sprejema 12 števk (kontrolno doda program) ali 13 števk s pravilno kontrolno številko. Nato preverite velikost modula, višino in kontrast.</p><ol class="kb-steps"><li><strong>Vnesite prave števke</strong><p>Uporabite samo števke. Za preizkus vpišite <code>123456789012</code>; program doda kontrolno števko 8. Pri 13 števkah mora biti zadnja številka pravilna.</p></li><li><strong>Ne vnašajte črkovnih oznak</strong><p><code>EAN123...</code> ali <code>RESITVE-2026</code> ni veljaven vnos za EAN-13. Če potrebujete črke in vezaje, uporabite Code 128 ali QR.</p></li><li><strong>Povečajte modul in višino</strong><p>Pri 203 dpi izberite dovolj velik modul (pogosto 2–3 pike) in višino, ki omogoča zanesljivo branje. Kode ne pomanjšujte samo zato, da bi segala na etiketo.</p></li><li><strong>Ohranite svetel rob</strong><p>Okoli črtne kode ne postavljajte besedila ali okvirja brez svetlega roba; tiskalnik potrebuje mirno cono za branje.</p></li><li><strong>Preizkusite z bralnikom</strong><p>Natisnite preizkusni izvod in kodo preberite z istim bralnikom, ki ga uporabljate v skladišču. Rezultat preverite v Preglej/Problems.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Preverite še</h2><ul><li>Vnos ima 12 ali 13 števk.</li><li>Kontrolna številka je pravilna.</li><li>Modul in višina ustrezata DPI.</li><li>Koda je natisnjena dovolj temno in ostro.</li></ul></section>
+    <section class="kb-related"><h2>Sorodni članki</h2><div class="kb-related-grid"><a class="kb-related-card" href="koda-ne-deluje.html"><strong>Kaj storim, ko se koda ne izriše ali je bralnik ne prebere</strong><span>Pet preverjanj od neveljavnega vnosa do presvetlega tiska.</span></a><a class="kb-related-card" href="velikost-dpi.html"><strong>Kako nastavim velikost etikete, DPI in robove</strong><span>Zakaj je natisnjena etiketa premajhna, prevelika ali odrezana.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#barcodes">Podrobna referenca v priročniku →</a></p>
+  </article>
+  <footer><a href="../index.html">Nazaj na Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

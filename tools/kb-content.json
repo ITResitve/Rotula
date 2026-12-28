@@ -1,0 +1,702 @@
+{
+  "categories": [
+    {
+      "id": "start",
+      "sl": "Prvi koraki",
+      "en": "Getting started",
+      "desc_sl": "Od prazne etikete do prvega izpisa.",
+      "desc_en": "From a blank label to your first print."
+    },
+    {
+      "id": "barcodes",
+      "sl": "Črtne kode, QR in GS1",
+      "en": "Barcodes, QR and GS1",
+      "desc_sl": "Izbira simbologije, kontrolne številke in kakovost branja.",
+      "desc_en": "Choose a symbology, check digits and scan quality."
+    },
+    {
+      "id": "data",
+      "sl": "Podatki in spremenljivke",
+      "en": "Data and variables",
+      "desc_sl": "Excel, CSV, baze, števci, vprašanja in izračuni.",
+      "desc_en": "Excel, CSV, databases, counters, prompts and expressions."
+    },
+    {
+      "id": "design",
+      "sl": "Besedilo, slike in videz",
+      "en": "Text, images and appearance",
+      "desc_sl": "Pisave, šumniki, bogato besedilo in slike.",
+      "desc_en": "Fonts, accents, rich text and images."
+    },
+    {
+      "id": "zpl",
+      "sl": "ZPL",
+      "en": "ZPL",
+      "desc_sl": "Uvoz, izvoz in ohranjanje obstoječih ukazov.",
+      "desc_en": "Import, export and preserving existing commands."
+    },
+    {
+      "id": "printing",
+      "sl": "Tiskanje in odpravljanje težav",
+      "en": "Printing and troubleshooting",
+      "desc_sl": "Velikost etikete, DPI in ko koda ne deluje.",
+      "desc_en": "Label size, DPI and what to check when a code fails."
+    }
+  ],
+  "articles": [
+    {
+      "slug": "prva-etiketa",
+      "category": "start",
+      "manual": "overview",
+      "related": ["velikost-dpi", "ean13-se-skenira"],
+      "sl": {
+        "title": "Kako naredim prvo etiketo z besedilom in črtno kodo",
+        "summary": "Od praznega platna do preizkusa tiskanja v štirih korakih.",
+        "problem": [
+          "Odprli ste Rotulo, na platnu pa še ni ničesar. Želite pripraviti preprosto etiketo z besedilom in črtno kodo ter jo natisniti."
+        ],
+        "solution": "Nastavite velikost etikete, dodajte dva predmeta in preverite rezultat v predogledu. Ustvarjanje ne zahteva računa ali povezave v omrežje.",
+        "steps": [
+          {
+            "title": "Nastavite etiketo",
+            "body": "Kliknite prazno mesto na platnu in v panelu lastnosti vpišite širino, višino in DPI. Na primer, za etiketo 100 × 50 mm pri 203 dpi uporabite ustrezno velikost in enako ločljivost, kot jo ima tiskalnik."
+          },
+          {
+            "title": "Dodajte besedilo",
+            "body": "Kliknite orodje Besedilo, nato kliknite na etiketo in v polju Besedilo vpišite naslov ali ime izdelka. Za začetek uporabite navadno besedilo brez spremenljivk."
+          },
+          {
+            "title": "Dodajte črtno kodo",
+            "body": "Kliknite orodje Črtna koda, nato kliknite pod besedilo. V lastnostih izberite Simbologija (za začetek Code 128), v polje Podatki pa vpišite na primer `RESITVE-0001`."
+          },
+          {
+            "title": "Preverite in natisnite",
+            "body": "Odprite Preglej/Problems in odpravite morebitne napake. Nato pritisnite Ctrl+P, izberite tiskalnik in natisnite en preizkusni izvod."
+          }
+        ],
+        "checks": [
+          "Mera in DPI se ujemata s tiskalnikom.",
+          "Koda ima dovolj svetlega roba okoli sebe (quiet zone).",
+          "Pod kodo je berljivo besedilo, če ga želite.",
+          "Preizkusni izvod se skenira z bralnikom."
+        ]
+      },
+      "en": {
+        "title": "How do I create my first label with text and a barcode?",
+        "summary": "From a blank canvas to a test print in four steps.",
+        "problem": [
+          "You have opened Rotula and the canvas is still empty. You want to make a simple label with text and one barcode, then print it."
+        ],
+        "solution": "Set the label size, add two objects and check the result in the preview. No account or network connection is required.",
+        "steps": [
+          {
+            "title": "Set up the label",
+            "body": "Click an empty part of the canvas and enter the width, height and DPI in the properties panel. For example, use the correct size for a 100 × 50 mm label at 203 dpi, with the same resolution as your printer."
+          },
+          {
+            "title": "Add text",
+            "body": "Click the Text tool, then click on the label and type a title or product name in the Text field. For a first test, use plain text without variables."
+          },
+          {
+            "title": "Add a barcode",
+            "body": "Click the Barcode tool and click below the text. In the properties choose Symbology (Code 128 for a start) and enter `RESITVE-0001` in the Data field."
+          },
+          {
+            "title": "Check and print",
+            "body": "Open Review/Problems and fix any errors. Then press Ctrl+P, select the printer and print one test copy."
+          }
+        ],
+        "checks": [
+          "The size and DPI match the printer.",
+          "There is enough white space around the barcode (quiet zone).",
+          "The human-readable text below the code is what you expect.",
+          "The test print can be scanned by your reader."
+        ]
+      }
+    },
+    {
+      "slug": "ean13-se-skenira",
+      "category": "barcodes",
+      "manual": "barcodes",
+      "related": ["koda-ne-deluje", "velikost-dpi"],
+      "sl": {
+        "title": "Kako natisnem EAN-13, ki se pravilno skenira",
+        "summary": "Zakaj je EAN-13 prazen, prevelik ali nečitljiv in kaj preveriti.",
+        "problem": [
+          "Izbrali ste EAN-13, vendar se koda ne izriše, tiskalnik ne natisne pravilne kode ali je bralnik ne prebere."
+        ],
+        "solution": "EAN-13 sprejema 12 števk (kontrolno doda program) ali 13 števk s pravilno kontrolno številko. Nato preverite velikost modula, višino in kontrast.",
+        "steps": [
+          {
+            "title": "Vnesite prave števke",
+            "body": "Uporabite samo števke. Za preizkus vpišite `123456789012`; program doda kontrolno števko 8. Pri 13 števkah mora biti zadnja številka pravilna."
+          },
+          {
+            "title": "Ne vnašajte črkovnih oznak",
+            "body": "`EAN123...` ali `RESITVE-2026` ni veljaven vnos za EAN-13. Če potrebujete črke in vezaje, uporabite Code 128 ali QR."
+          },
+          {
+            "title": "Povečajte modul in višino",
+            "body": "Pri 203 dpi izberite dovolj velik modul (pogosto 2–3 pike) in višino, ki omogoča zanesljivo branje. Kode ne pomanjšujte samo zato, da bi segala na etiketo."
+          },
+          {
+            "title": "Ohranite svetel rob",
+            "body": "Okoli črtne kode ne postavljajte besedila ali okvirja brez svetlega roba; tiskalnik potrebuje mirno cono za branje."
+          },
+          {
+            "title": "Preizkusite z bralnikom",
+            "body": "Natisnite preizkusni izvod in kodo preberite z istim bralnikom, ki ga uporabljate v skladišču. Rezultat preverite v Preglej/Problems."
+          }
+        ],
+        "checks": [
+          "Vnos ima 12 ali 13 števk.",
+          "Kontrolna številka je pravilna.",
+          "Modul in višina ustrezata DPI.",
+          "Koda je natisnjena dovolj temno in ostro."
+        ]
+      },
+      "en": {
+        "title": "How do I print an EAN-13 that scans correctly?",
+        "summary": "Why EAN-13 is blank, too large or unreadable, and what to check.",
+        "problem": [
+          "You selected EAN-13, but no barcode appears, the printer does not produce the right code, or the scanner cannot read it."
+        ],
+        "solution": "EAN-13 accepts 12 digits (the program adds the check digit) or 13 digits with a valid check digit. Then check the module size, height and contrast.",
+        "steps": [
+          {
+            "title": "Enter digits only",
+            "body": "Use digits only. For a test, enter `123456789012`; the program adds check digit 8. With 13 digits, the last digit must already be valid."
+          },
+          {
+            "title": "Do not use letters",
+            "body": "`EAN123...` or `RESITVE-2026` is not valid for EAN-13. For letters and hyphens, use Code 128 or QR instead."
+          },
+          {
+            "title": "Increase the module and height",
+            "body": "At 203 dpi use a sufficiently wide module (often 2–3 dots) and a height that gives reliable scanning. Do not shrink the code just to make it fit."
+          },
+          {
+            "title": "Keep a quiet zone",
+            "body": "Do not place text or a border without white space around the barcode; the printer needs a clear quiet zone for the scanner."
+          },
+          {
+            "title": "Test with a reader",
+            "body": "Print a test label and scan it with the same reader used in your warehouse. Check the result and Review/Problems."
+          }
+        ],
+        "checks": [
+          "The value has 12 or 13 digits.",
+          "The check digit is valid.",
+          "The module and height suit the printer DPI.",
+          "The print is dark and sharp enough."
+        ]
+      }
+    },
+    {
+      "slug": "excel-vec-etiket",
+      "category": "data",
+      "manual": "data",
+      "related": ["spremenljivke-in-stevci", "velikost-dpi"],
+      "sl": {
+        "title": "Kako uvozim Excel ali CSV in natisnem več etiket",
+        "summary": "Vsaka izbrana vrstica tabele postane ena etiketa.",
+        "problem": [
+          "Imate seznam izdelkov v CSV ali Excelu in želite iz vsake vrstice natisniti svojo etiketo."
+        ],
+        "solution": "Povežite stolpce s spremenljivkami. Vsaka izbrana vrstica postane ena etiketa, podatki pa ostanejo v izvirni datoteki.",
+        "steps": [
+          {
+            "title": "Pripravite tabelo",
+            "body": "Prva vrstica naj vsebuje imena stolpcev. Za šumnike shranite CSV v UTF-8; v Excelu uporabite datoteko `.xlsx`."
+          },
+          {
+            "title": "Naložite podatke",
+            "body": "Odprite Tiskalnik → Združevanje podatkov in izberite CSV, Excel ali povezavo do baze. Pri CSV preverite ločilo in možnost, da prva vrstica vsebuje imena stolpcev."
+          },
+          {
+            "title": "Povežite stolpce",
+            "body": "V zavihku Spremenljivke / Mapping povežite stolpec `SKU` s spremenljivko `{{sku}}`. Če se imena ujemajo, se povezava nastavi samodejno."
+          },
+          {
+            "title": "Izberite vrstice in kopije",
+            "body": "V zavihku Zapiski izberite želene vrstice, v Kopije in opravila pa določite število kopij na zapis. Preverite predogled ene vrstice."
+          },
+          {
+            "title": "Natisnite",
+            "body": "Zaženite tisk ali predogled. Težave po posameznih vrsticah so prikazane v Check and print / Zapiski."
+          }
+        ],
+        "checks": [
+          "Stolpci se imenujejo enako kot spremenljivke.",
+          "Tabela je dostopna na poti, ki je zapisana v etiketi.",
+          "Vsi izbrani zapisi imajo veljavne vrednosti.",
+          "Podatki se ne shranijo v datoteko .rotula."
+        ]
+      },
+      "en": {
+        "title": "How do I import Excel or CSV and print several labels?",
+        "summary": "Each selected table row becomes one label.",
+        "problem": [
+          "You have a product list in CSV or Excel and want to print a separate label from each row."
+        ],
+        "solution": "Connect columns to variables. Each selected row becomes one label; the data stays in its original file.",
+        "steps": [
+          {
+            "title": "Prepare the table",
+            "body": "The first row should contain column names. Save CSV in UTF-8 if it contains non-ASCII characters; in Excel use `.xlsx`."
+          },
+          {
+            "title": "Load the data",
+            "body": "Open Printer → Data Merge and choose CSV, Excel or a database connection. For CSV, check the delimiter and the option that the first row contains column names."
+          },
+          {
+            "title": "Map columns to variables",
+            "body": "In the Variables / Mapping tab, connect the `SKU` column with the `{{sku}}` variable. Matching names connect automatically."
+          },
+          {
+            "title": "Select rows and copies",
+            "body": "In the Records tab select the rows to print. In Copies and jobs set copies per record and preview one record first."
+          },
+          {
+            "title": "Print",
+            "body": "Start the print job or preview. Per-row problems are shown in Check and print / Records."
+          }
+        ],
+        "checks": [
+          "Column names match the variable names.",
+          "The table is available at the path saved in the label.",
+          "All selected records have valid values.",
+          "The data itself is not stored inside the .rotula file."
+        ]
+      }
+    },
+    {
+      "slug": "spremenljivke-in-stevci",
+      "category": "data",
+      "manual": "variables",
+      "related": ["excel-vec-etiket", "pisave-sumniki"],
+      "sl": {
+        "title": "Kako uporabim spremenljivke, števce in vprašanja ob tiskanju",
+        "summary": "Ista etiketa, a drug izdelek, cena ali zaporedna številka za vsak izpis.",
+        "problem": [
+          "Ista etiketa mora vsakič prikazati drug izdelek, ceno ali zaporedno številko."
+        ],
+        "solution": "Spremenljivka ima ime in vzorec. V besedilo ali kodo vstavite `{{ime}}`, vrednost pa pride iz tabele, izračuna ali vprašanja ob tiskanju.",
+        "steps": [
+          {
+            "title": "Ustvarite spremenljivko",
+            "body": "Ko ni izbran noben objekt, v panelu lastnosti pod Spremenljivke vnesite vrstici `sku=ABC-001` in `cena=0,00`. Vsako spremenljivko lahko uredite tudi z gumbom Privzete vrednosti."
+          },
+          {
+            "title": "Vstavite jo v objekt",
+            "body": "V besedilo vpišite `{{sku}}`, v črtno kodo pa na primer `{{sku}}`. Ob tiskanju se uporabi trenutna vrednost, sicer pa vzorec."
+          },
+          {
+            "title": "Izberite vrsto spremenljivke",
+            "body": "Med privzetimi vrednostmi izberite datum, števec, vprašanje ali izračun. Števec ima začetek in korak; vprašanje se prikaže v oknu Pred tiskanjem."
+          },
+          {
+            "title": "Za izračune uporabite funkcije",
+            "body": "Na primer `fixed(cena, 2)` izpiše ceno z dvema decimalkama, `eancheck(koda)` pa kontrolno številko. Formule ne morejo brati datotek ali izvajati sistemskih ukazov."
+          }
+        ],
+        "checks": [
+          "Ime v `{{...}}` se natančno ujema z imenom spremenljivke.",
+          "Prazna vrednost ima smiseln vzorec ali nadomestilo.",
+          "Datum in števec imata pravi začetek, vprašanje pa pravo privzeto vrednost.",
+          "Preizkusni izpis je narejen za vsako vrsto spremenljivke."
+        ]
+      },
+      "en": {
+        "title": "How do I use variables, counters and print-time prompts?",
+        "summary": "The same label can show a different product, price or sequence number on every print.",
+        "problem": [
+          "The same label must show a different product, price or serial number each time it is printed."
+        ],
+        "solution": "A variable has a name and a sample value. Put `{{name}}` in text or a barcode; the value comes from a table, an expression or a prompt at print time.",
+        "steps": [
+          {
+            "title": "Create a variable",
+            "body": "With no object selected, enter lines such as `sku=ABC-001` and `price=0.00` under Variables in the properties panel. You can also edit variables in Default values."
+          },
+          {
+            "title": "Insert it into an object",
+            "body": "Type `{{sku}}` in text or in a barcode Data field. At print time the current value is used; otherwise the sample value is shown."
+          },
+          {
+            "title": "Choose the variable type",
+            "body": "In the default-value settings choose Date, Counter, Question or Expression. A counter has a start and step; a question opens in the Before printing dialog."
+          },
+          {
+            "title": "Use functions for calculations",
+            "body": "For example, `fixed(price, 2)` prints a price with two decimals, while `eancheck(code)` calculates a check digit. Expressions cannot read files or execute system commands."
+          }
+        ],
+        "checks": [
+          "The name inside `{{...}}` exactly matches the variable name.",
+          "A missing value has a sensible sample or fallback.",
+          "Dates and counters start where you expect and prompts have a default.",
+          "You have printed a test copy for every variable type."
+        ]
+      }
+    },
+    {
+      "slug": "zpl-uvoz",
+      "category": "zpl",
+      "manual": "zpl",
+      "related": ["ean13-se-skenira", "koda-ne-deluje"],
+      "sl": {
+        "title": "Kako uvozim obstoječi ZPL in ga izvozim nazaj",
+        "summary": "Uredite staro etiketo vizualno, brez izgube ukazov, ki jih Rotula ne razume.",
+        "problem": [
+          "Imate obstoječo datoteko ZPL, ki bi jo radi uredili vizualno, ne da bi izgubili ukaze, ki jih program ne razume."
+        ],
+        "solution": "Rotula ZPL uvozi v urejljivo etiketo, neznane ukaze pa ohrani kot surovi ZPL in jih pošlje naprej.",
+        "steps": [
+          {
+            "title": "Uvozite datoteko",
+            "body": "Odprite Datoteka → Uvozi ZPL in izberite datoteko `.zpl`. Rotula poskusi ukaze pretvoriti v predmete na platnu."
+          },
+          {
+            "title": "Preverite opozorila",
+            "body": "Če je ukaz približno prebran, se izpiše opozorilo z navedbo vrstice. Preverite Preglej/Problems in predogled etikete."
+          },
+          {
+            "title": "Po potrebi popravite",
+            "body": "Premaknite ali uredite posamezen predmet. Če urejate obstoječi element, se pri izvozu spremeni le njegov blok, ostali ZPL pa ostane nespremenjen."
+          },
+          {
+            "title": "Izberite način izvoza",
+            "body": "Datoteka → Izvoz → ZPL izvozi etiketo. Pri nespremenjenem uvoženem ZPL je izvirnik izvožen do potankosti enak, vključno s komentarji."
+          }
+        ],
+        "checks": [
+          "Predogled se ujema z izvirno etiketo.",
+          "Vsa opozorila so pregledana.",
+          "V izvozu so prisotni `^XA`, `^XZ` ter prava širina in dolžina.",
+          "Preizkusni izpis se ujema s pričakovanjem."
+        ]
+      },
+      "en": {
+        "title": "How do I import an existing ZPL file and export it again?",
+        "summary": "Edit an old label visually without losing commands Rotula does not interpret.",
+        "problem": [
+          "You have an existing ZPL file and want to edit it visually without discarding commands the program does not understand."
+        ],
+        "solution": "Rotula imports ZPL as an editable label and keeps unknown commands as raw ZPL that are sent again on export.",
+        "steps": [
+          {
+            "title": "Import the file",
+            "body": "Open File → Import ZPL and select the `.zpl` file. Rotula tries to convert the commands into objects on the canvas."
+          },
+          {
+            "title": "Review warnings",
+            "body": "If a command was approximated, a warning names the line. Review Review/Problems and the label preview."
+          },
+          {
+            "title": "Edit only what you need",
+            "body": "Move or edit an object. When an existing element is changed, only its block is replaced on export; the rest of the ZPL stays unchanged."
+          },
+          {
+            "title": "Choose how to export",
+            "body": "File → Export → ZPL writes the label. For an unchanged imported label the original output is kept byte for byte, including comments."
+          }
+        ],
+        "checks": [
+          "The preview matches the original label.",
+          "Every warning has been reviewed.",
+          "The output contains `^XA`, `^XZ` and the expected width and length.",
+          "A test print matches your expectations."
+        ]
+      }
+    },
+    {
+      "slug": "velikost-dpi",
+      "category": "printing",
+      "manual": "label-setup",
+      "related": ["prva-etiketa", "koda-ne-deluje"],
+      "sl": {
+        "title": "Kako nastavim velikost etikete, DPI in robove",
+        "summary": "Zakaj je natisnjena etiketa premajhna, prevelika ali odrezana.",
+        "problem": [
+          "Etiketa je na ekranu videti pravilna, na tiskalniku pa je premajhna, prevelika ali del vsebine manjka."
+        ],
+        "solution": "Velikost določite v fizičnih enotah in vpišite DPI tiskalnika. Rotula mere pretvori v pike, ki jih uporablja ZPL.",
+        "steps": [
+          {
+            "title": "Izberite lastnosti etikete",
+            "body": "Kliknite prazno mesto na platnu. V panelu lastnosti so širina, višina, enota in DPI etikete."
+          },
+          {
+            "title": "Vnesite fizično velikost",
+            "body": "Vpišite na primer 100 mm × 50 mm ali 4 × 2 palca. DPI naj bo enak ločljivosti tiskalnika: 203, 300 ali 600."
+          },
+          {
+            "title": "Preverite pike",
+            "body": "4 × 2 palca pri 203 dpi pomeni 812 × 406 pik. Pri 300 dpi isti fizični etiketi ustreza 1200 × 600 pik."
+          },
+          {
+            "title": "Prilagodite vsebino",
+            "body": "Preverite robove, pisave in črtne kode. Če se vsebina ne izriše, uporabite seznam problemov in preverite izbrani tiskalnik."
+          }
+        ],
+        "checks": [
+          "DPI etikete se ujema z DPI gonilnika.",
+          "Mere so v pravi enoti (mm, palec ali pika).",
+          "Vsa vsebina je znotraj robov etikete.",
+          "Preizkusni izpis se ujema s fizično mero."
+        ]
+      },
+      "en": {
+        "title": "How do I set the label size, DPI and margins?",
+        "summary": "Why a printed label comes out too small, too large or clipped.",
+        "problem": [
+          "The label looks right on screen but is too small, too large or clipped on the printer."
+        ],
+        "solution": "Set the size in physical units and enter the printer DPI. Rotula converts the measurements to the dots used by ZPL.",
+        "steps": [
+          {
+            "title": "Select the label properties",
+            "body": "Click an empty part of the canvas. The properties panel shows the label width, height, unit and DPI."
+          },
+          {
+            "title": "Enter a physical size",
+            "body": "Enter, for example, 100 mm × 50 mm or 4 × 2 inches. The DPI should match the printer: 203, 300 or 600."
+          },
+          {
+            "title": "Check the dot dimensions",
+            "body": "4 × 2 inches at 203 dpi is 812 × 406 dots. At 300 dpi the same physical label is 1200 × 600 dots."
+          },
+          {
+            "title": "Adjust the content",
+            "body": "Check margins, fonts and barcodes. If content is missing, review the problems list and check the selected printer."
+          }
+        ],
+        "checks": [
+          "Label DPI matches the driver DPI.",
+          "Measurements use the correct unit (mm, inch or dot).",
+          "All content is inside the label margins.",
+          "The test print matches the physical size."
+        ]
+      }
+    },
+    {
+      "slug": "koda-ne-deluje",
+      "category": "printing",
+      "manual": "barcodes",
+      "related": ["ean13-se-skenira", "velikost-dpi"],
+      "sl": {
+        "title": "Kaj storim, ko se koda ne izriše ali je bralnik ne prebere",
+        "summary": "Pet preverjanj od neveljavnega vnosa do presvetlega tiska.",
+        "problem": [
+          "V predogledu ni kode, prikazana je napaka, ali skener ne prebere natisnjene kode."
+        ],
+        "solution": "Najpogosteje je vnos neveljaven za izbrano simbologijo ali pa koda na izpisu ni dovolj velika in kontrastna.",
+        "steps": [
+          {
+            "title": "Preverite vrsto in vnos",
+            "body": "EAN-13 zahteva 12 ali 13 števk, Code 39 le dovoljene znake, GS1-128 pa aplikacijske identifikatorje, na primer `(01)...`. Za mešano besedilo izberite Code 128 ali QR."
+          },
+          {
+            "title": "Poglejte Preglej/Problems",
+            "body": "Rdeča napaka prepreči tisk, oranžno opozorilo pa opozori na kakovost branja. Kliknite opozorilo ali pritisnite F1 za razlago."
+          },
+          {
+            "title": "Preverite prazne spremenljivke",
+            "body": "Če je vrednost prazna, se lahko uporabi vzorec. Pri podatkovni tabeli preverite ime stolpca in ali je vrstica izbrana."
+          },
+          {
+            "title": "Povečajte modul in višino",
+            "body": "Preozke črte se na termičnem tiskalniku zlijejo. Povečajte modul, višino ali ločljivost tiskalnika in preverite čistost tiskalne glave."
+          },
+          {
+            "title": "Natisnite preizkusni izvod",
+            "body": "Preverite temačnost, hitrost in kalibracijo materiala. Nato isto kodo preberite z bralnikom, ki ga uporabljate v praksi."
+          }
+        ],
+        "checks": [
+          "Podatki ustrezajo izbrani vrsti kode.",
+          "Koda ni premajhna glede na DPI.",
+          "Tisk je dovolj temen in čist.",
+          "Svetel rob okoli kode ni prekršen."
+        ]
+      },
+      "en": {
+        "title": "What should I do when a barcode is missing or will not scan?",
+        "summary": "Five checks, from invalid input to a print that is too light.",
+        "problem": [
+          "There is no barcode in the preview, an error is shown, or the scanner cannot read the printed code."
+        ],
+        "solution": "Usually the value is not valid for the selected symbology, or the printed code is too small or lacks contrast.",
+        "steps": [
+          {
+            "title": "Check the symbology and value",
+            "body": "EAN-13 needs 12 or 13 digits, Code 39 only its allowed characters, and GS1-128 application identifiers such as `(01)...`. For mixed text choose Code 128 or QR."
+          },
+          {
+            "title": "Open Review/Problems",
+            "body": "A red error blocks printing; an orange warning flags potential scan quality. Click the warning or press F1 for an explanation."
+          },
+          {
+            "title": "Check empty variables",
+            "body": "If a value is empty the sample may be used. With a data table, check the column name and whether the row is selected."
+          },
+          {
+            "title": "Increase module and height",
+            "body": "Narrow bars can blur together on a thermal printer. Increase the module, height or printer resolution and check that the printhead is clean."
+          },
+          {
+            "title": "Print a test label",
+            "body": "Check darkness, speed and media calibration. Then scan the same code with the reader you use in practice."
+          }
+        ],
+        "checks": [
+          "The value suits the selected barcode type.",
+          "The code is not too small for the DPI.",
+          "The print is dark and clean enough.",
+          "The white quiet zone around the code is unobstructed."
+        ]
+      }
+    },
+    {
+      "slug": "pisave-sumniki",
+      "category": "design",
+      "manual": "text",
+      "related": ["spremenljivke-in-stevci", "koda-ne-deluje"],
+      "sl": {
+        "title": "Kako uporabim pisave Windows, šumnike in bogato besedilo",
+        "summary": "Pravilno kodiranje, pisave in slogi za berljivo besedilo na etiketi.",
+        "problem": [
+          "Besedilo ima čudne znake, šumniki manjkajo ali želite del besedila odebeliti, poševniti ali podčrtati."
+        ],
+        "solution": "Za šumnike uporabite UTF-8, za mehke robove in sloge pa pisavo Windows. Pisave tiskalnika so hitrejše, a podpirajo manj oblikovanja.",
+        "steps": [
+          {
+            "title": "Nastavite kodiranje",
+            "body": "V lastnostih etikete izberite UTF-8 (`^CI28`). Tako se pravilno prenesejo šumniki in drugi znaki."
+          },
+          {
+            "title": "Izberite pisavo",
+            "body": "Pisava tiskalnika (na primer 0, A, B) je hitra in majhna; pisava Windows (Arial, Calibri) podpira bolj gladke robove in sloge."
+          },
+          {
+            "title": "Uporabite sloge",
+            "body": "V besedilu s pisavo Windows lahko uporabite `<b>…</b>`, `<i>…</i>` in `<u>…</u>`. Oznake delujejo tudi v vrednosti spremenljivke; neznane oznake ostanejo navadno besedilo."
+          },
+          {
+            "title": "Preverite izpis",
+            "body": "Pisave Windows se izrišejo v sliko, zato je tisk počasnejši od tiskalniških pisav. Preglejte predogled in preizkusni tisk, zlasti pri majhnih velikostih."
+          }
+        ],
+        "checks": [
+          "Šumniki in drugi znaki se izpišejo pravilno.",
+          "Za bogato besedilo je izbrana pisava Windows.",
+          "Besedilo je znotraj etikete in ni odrezano.",
+          "Preizkusni tisk je berljiv."
+        ]
+      },
+      "en": {
+        "title": "How do I use Windows fonts, accented characters and rich text?",
+        "summary": "The right encoding, fonts and styles for readable label text.",
+        "problem": [
+          "Text shows strange characters, accented letters are missing, or you want part of the text bold, italic or underlined."
+        ],
+        "solution": "Use UTF-8 for accented characters and a Windows font for smoother edges and styles. Printer fonts are faster but offer less formatting.",
+        "steps": [
+          {
+            "title": "Set the encoding",
+            "body": "In the label properties select UTF-8 (`^CI28`). This carries accented and other characters correctly."
+          },
+          {
+            "title": "Choose a font",
+            "body": "A printer font (for example 0, A, B) is fast and small; a Windows font (Arial, Calibri) supports smoother edges and styles."
+          },
+          {
+            "title": "Apply styles",
+            "body": "In Windows-font text you can use `<b>…</b>`, `<i>…</i>` and `<u>…</u>`. The tags also work in a variable value; unknown tags remain plain text."
+          },
+          {
+            "title": "Check the print",
+            "body": "Windows fonts are rendered as an image, so printing is slower than with printer fonts. Check the preview and a test print, especially at small sizes."
+          }
+        ],
+        "checks": [
+          "Accented and other characters appear correctly.",
+          "A Windows font is selected for rich text.",
+          "The text stays inside the label and is not clipped.",
+          "The test print is readable."
+        ]
+      }
+    },
+    {
+      "slug": "spremenljiva-slika",
+      "category": "design",
+      "manual": "images",
+      "related": ["excel-vec-etiket", "spremenljivke-in-stevci"],
+      "sl": {
+        "title": "Kako uporabim spremenljivo sliko z nadomestno sliko",
+        "summary": "Vsaka etiketa prikaže svojo sliko, če datoteke ni, pa varno nadomestilo.",
+        "problem": [
+          "Vsaka etiketa mora prikazati drugo sliko izdelka, če datoteke ni, pa naj se ne prikaže prazen prostor."
+        ],
+        "solution": "V pot slike vpišite spremenljivko in določite statično nadomestno sliko. Rotula izbere datoteko za vsak zapis posebej.",
+        "steps": [
+          {
+            "title": "Dodajte sliko",
+            "body": "Kliknite orodje Slika in izberite sliko, ki bo nadomestna, če datoteka za posamezen zapis ne obstaja."
+          },
+          {
+            "title": "Vnesite pot s spremenljivko",
+            "body": "V polje Datoteka slike vpišite na primer `C:\\slike\\{{sku}}.png`. Ime datoteke se za vsak zapis izračuna iz vrednosti `sku`."
+          },
+          {
+            "title": "Nastavite velikost in pretvorbo",
+            "body": "Določite ciljno velikost ter dithering, threshold ali invert. Točke se preračunajo za DPI tiskalnika."
+          },
+          {
+            "title": "Preskusite manjkajočo datoteko",
+            "body": "Izklopite ali preimenujte eno sliko in preverite, da se prikaže nadomestna slika, ne prazno polje."
+          }
+        ],
+        "checks": [
+          "Pot je na voljo za vse zapise (na primer skupna mapa).",
+          "Spremenljivka je izpolnjena iz tabele ali vprašanja.",
+          "Nadomestna slika je nastavljena.",
+          "Slike niso prevelike; pretvorba je hitrejša pri manjših slikah."
+        ]
+      },
+      "en": {
+        "title": "How do I use a variable image with a fallback image?",
+        "summary": "Each label shows its own image, with a safe fallback when the file is missing.",
+        "problem": [
+          "Each label must show a different product image, but a missing file should not leave a blank area."
+        ],
+        "solution": "Put a variable in the image path and choose a static fallback image. Rotula chooses the file separately for each record.",
+        "steps": [
+          {
+            "title": "Add an image",
+            "body": "Click the Image tool and select the image to use when the per-record file does not exist."
+          },
+          {
+            "title": "Enter a path with a variable",
+            "body": "In the Image file field enter for example `C:\\images\\{{sku}}.png`. The file name is calculated from the `sku` value for every record."
+          },
+          {
+            "title": "Set size and conversion",
+            "body": "Set the target size and dithering, threshold or invert. Dots are recalculated for the printer DPI."
+          },
+          {
+            "title": "Test a missing file",
+            "body": "Disable or rename one image and check that the fallback appears instead of an empty field."
+          }
+        ],
+        "checks": [
+          "The path is available for every record (for example a shared folder).",
+          "The variable is filled from a table or prompt.",
+          "A fallback image is set.",
+          "Images are not oversized; conversion is faster with smaller files."
+        ]
+      }
+    }
+  ]
+}

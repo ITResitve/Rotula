@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I use Windows fonts, accented characters and rich text? – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../sl/kb/pisave-sumniki.html">Slovensko</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Back to Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Getting started</span><a href="prva-etiketa.html">How do I create my first label with text and a barcode?</a></div><div class="kb-nav__group"><span>Barcodes, QR and GS1</span><a href="ean13-se-skenira.html">How do I print an EAN-13 that scans correctly?</a></div><div class="kb-nav__group"><span>Data and variables</span><a href="excel-vec-etiket.html">How do I import Excel or CSV and print several labels?</a><a href="spremenljivke-in-stevci.html">How do I use variables, counters and print-time prompts?</a></div><div class="kb-nav__group"><span>Text, images and appearance</span><a href="pisave-sumniki.html" class="active" aria-current="page">How do I use Windows fonts, accented characters and rich text?</a><a href="spremenljiva-slika.html">How do I use a variable image with a fallback image?</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">How do I import an existing ZPL file and export it again?</a></div><div class="kb-nav__group"><span>Printing and troubleshooting</span><a href="velikost-dpi.html">How do I set the label size, DPI and margins?</a><a href="koda-ne-deluje.html">What should I do when a barcode is missing or will not scan?</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Text, images and appearance</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Text, images and appearance · How-To</p>
+    <h1>How do I use Windows fonts, accented characters and rich text?</h1>
+    <p class="lead">The right encoding, fonts and styles for readable label text.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>Text shows strange characters, accented letters are missing, or you want part of the text bold, italic or underlined.</p></section>
+    <section class="kb-block kb-solution"><h2>Solution</h2><p>Use UTF-8 for accented characters and a Windows font for smoother edges and styles. Printer fonts are faster but offer less formatting.</p><ol class="kb-steps"><li><strong>Set the encoding</strong><p>In the label properties select UTF-8 (<code>^CI28</code>). This carries accented and other characters correctly.</p></li><li><strong>Choose a font</strong><p>A printer font (for example 0, A, B) is fast and small; a Windows font (Arial, Calibri) supports smoother edges and styles.</p></li><li><strong>Apply styles</strong><p>In Windows-font text you can use <code>&lt;b&gt;…&lt;/b&gt;</code>, <code>&lt;i&gt;…&lt;/i&gt;</code> and <code>&lt;u&gt;…&lt;/u&gt;</code>. The tags also work in a variable value; unknown tags remain plain text.</p></li><li><strong>Check the print</strong><p>Windows fonts are rendered as an image, so printing is slower than with printer fonts. Check the preview and a test print, especially at small sizes.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Check these too</h2><ul><li>Accented and other characters appear correctly.</li><li>A Windows font is selected for rich text.</li><li>The text stays inside the label and is not clipped.</li><li>The test print is readable.</li></ul></section>
+    <section class="kb-related"><h2>Related articles</h2><div class="kb-related-grid"><a class="kb-related-card" href="spremenljivke-in-stevci.html"><strong>How do I use variables, counters and print-time prompts?</strong><span>The same label can show a different product, price or sequence number on every print.</span></a><a class="kb-related-card" href="koda-ne-deluje.html"><strong>What should I do when a barcode is missing or will not scan?</strong><span>Five checks, from invalid input to a print that is too light.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#text">Detailed reference in the manual →</a></p>
+  </article>
+  <footer><a href="../index.html">Back to Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotula – reference manual</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-page="manual">
+<header class="top">
+  <a class="brand" href="index.html">Rotula <span>reference manual</span></a>
+  <a class="lang" href="../sl/manual.html">Slovensko</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Topics">
+  <label class="search">Search
+    <input id="search" type="search" placeholder="e.g. mask, image, barcode …" autocomplete="off">
+  </label>
+  <div id="toc">
+<a href="#overview">Overview and first steps</a>
+<a href="#text">Text, fonts and formatting</a>
+<a href="#barcodes">Barcodes, QR and GS1</a>
+<a href="#images">Images, variable images and the fallback</a>
+<a href="#shapes">Shapes, lines and other graphics</a>
+<a href="#arrange">Selecting, moving, arranging and locking</a>
+<a href="#variables">Variables, questions and expressions</a>
+<a href="#data">Data merge (CSV, XLSX, database)</a>
+<a href="#zpl">ZPL: import, export, templates and patches</a>
+<a href="#printing">Printing, print preview and export</a>
+<a href="#label-setup">Label properties and units</a>
+<a href="#keyboard">Keyboard shortcuts</a>
+  </div>
+  <p class="hint">Press F1 in the application to open the help for what you are working on.</p>
+</nav>
+<main id="content">
+<p class="kb-back"><a href="index.html">← Knowledge Base / How-To</a></p>
+<section id="overview">
+<h1>Overview and first steps</h1>
+<h1>The designer at a glance</h1>
+<p class="p">F1 opens help for the part you are currently using: the selected text, barcode, image, several objects, the data window, printing ...</p>
+<h2>First steps</h2>
+<ul>
+<li>Pick a tool on the left (Text, Barcode, Image, rectangle ...) and then click on the label to add it.</li>
+<li>Click an object to select it. Shift+click adds another object. Dragging on empty space draws a selection rectangle.</li>
+<li>Move the selection with the mouse or the arrow keys (one dot; Shift+arrow = eight dots). Delete removes the selected, unlocked objects.</li>
+<li>The right panel shows the properties of the selection. Every change is one undo step (Ctrl+Z). Layers shows all objects and their drawing order.</li>
+<li>The View menu has the grid, snapping, rulers and zoom; Edit has copy, paste, duplicate, align and z-order.</li>
+<li>Label properties (click empty space) set width, height, DPI, margins, default font and encoding.</li>
+</ul>
+</section>
+<section id="text">
+<h1>Text, fonts and formatting</h1>
+<h1>Text and fonts</h1>
+<h2>Adding and editing</h2>
+<p class="step">1. Pick the text tool and click on the label.</p>
+<p class="step">2. In the property panel type the text in Text. It may contain {{variable}} placeholders; an empty value uses the variable's sample.</p>
+<p class="step">3. With a Windows font the tags &lt;b&gt;…&lt;/b&gt;, &lt;i&gt;…&lt;/i&gt; and &lt;u&gt;…&lt;/u&gt; switch bold, italic and underline inside the same text (also inside a variable value). Other tags stay literal.</p>
+<h2>Fonts</h2>
+<ul>
+<li>Printer fonts (0, A, B ...) are drawn by the printer: small and fast, with one style per field.</li>
+<li>Windows fonts are drawn to a bitmap (^GF) and can be bold, italic, underlined or mixed rich text. Use them for smooth edges.</li>
+<li>Font height/width in dots, Windows size in points, alignment and style are in the properties.</li>
+</ul>
+<h2>Wrapping and fit</h2>
+<ul>
+<li>Turn on Word wrap (fit text in a box), then set the box width in dots, maximum lines, extra line spacing and hanging indent.</li>
+<li>Text fit can shrink the text or grow the height; with it off too-long text is clipped when printed.</li>
+</ul>
+<h2>Contents mask</h2>
+<ul>
+<li>A mask changes only the printed value. Every * takes the next character; all other characters are written as-is. Example: AD951 with **C - ** /*/ gives ADC - 95 /1/.</li>
+<li>Characters after the last placeholder are appended; a mask with no * prints its literal characters followed by the value. Maximum 200 characters.</li>
+<li>On a linear barcode the mask changes only the human-readable line, never the encoded data. It applies to upright barcodes (Normal, top-left origin); rotated and 2D barcodes keep the printer's HRI.</li>
+</ul>
+<h2>Rich text</h2>
+<ul>
+<li>In a Windows-font text &lt;b&gt;bold&lt;/b&gt;, &lt;i&gt;italic&lt;/i&gt; and &lt;u&gt;underlined&lt;/u&gt; tags may be mixed and span lines. Unknown tags stay as text.</li>
+<li>Printer fonts cannot mix styles in ZPL, so tags remain literal there. Use allergens() CAPS for those.</li>
+</ul>
+</section>
+<section id="barcodes">
+<h1>Barcodes, QR and GS1</h1>
+<h1>Barcodes</h1>
+<p class="step">1. Pick the Barcode (or QR) tool and click on the label.</p>
+<p class="step">2. Choose Symbology in the properties. The list is grouped by family and shows the ZPL command.</p>
+<p class="step">3. Type the Data, for example 123456789 or {{code}}. For QR codes the QR content builder is available; for GS1-128/DataMatrix use the GS1 builder.</p>
+<p class="step">4. Set height, module width, wide/narrow ratio, module size, error correction, columns/rows as your symbology offers.</p>
+<ul>
+<li>Human readable: turn the HRI line on/off and choose above/below (linear codes).</li>
+<li>Contents mask changes only the human-readable line of an upright linear barcode (e.g. AD951 with **C - ** /*/ gives ADC - 95 /1/); the bars still encode the unchanged data. Rotated barcodes and 2D codes keep the printer's HRI.</li>
+<li>Check digit options depend on symbology; EAN/UPC adds its check digit itself. eancheck and code39check exist for expressions.</li>
+<li>Problems and warnings appear in the problems list; an error prevents printing until fixed. A too small module is a readability warning.</li>
+</ul>
+</section>
+<section id="images">
+<h1>Images, variable images and the fallback</h1>
+<h1>Images</h1>
+<p class="step">1. Pick the Image tool and choose a file (PNG, JPEG, BMP, GIF, WebP ...).</p>
+<p class="step">2. Set width and height in dots (0 keeps the source size or aspect ratio), Dither, Threshold and Invert.</p>
+<h2>Variable image</h2>
+<ul>
+<li>In Image file ({{variable}}) enter a path template such as C:\pics\{{sku}}.png. The placeholder is filled for every record; the file is loaded and drawn both on canvas and when printing.</li>
+<li>The image is embedded in ZPL as ^GFA for every record. ^XG could only recall a stored graphic with a fixed name, not a data-dependent path.</li>
+<li>When the path is empty or the file is missing/unreadable, the static image chosen with Choose other image ... is used — that is the fallback image.</li>
+<li>Supported: PNG, JPEG, BMP, GIF, WebP; the file is read only when the label is rendered and a read failure never stops printing.</li>
+</ul>
+</section>
+<section id="shapes">
+<h1>Shapes, lines and other graphics</h1>
+<h1>Shapes and lines</h1>
+<ul>
+<li>The rectangle, line, circle, ellipse and diagonal tools are among the tools on the left. Pick one and click or drag on the label.</li>
+<li>Set width and height, thickness and colour (black/white) in the properties.</li>
+<li>Reverse print draws the shape in inverted colours and is useful for frames and highlights.</li>
+<li>Symbols imported as raw ZPL and objects stored on the printer appear as placeholder boxes because Rotula does not know their content.</li>
+<li>Use Align, Distribute and z-order (bring forward/back) to arrange several objects.</li>
+<li>All geometry is in dots at the label's DPI; at 203 dpi one dot is about 0.125 mm.</li>
+</ul>
+</section>
+<section id="arrange">
+<h1>Selecting, moving, arranging and locking</h1>
+<h1>Selecting and arranging</h1>
+<ul>
+<li>Click selects an object; Shift+click adds/removes it from the selection. Drag on empty space draws a marquee. Ctrl+A selects all, Delete removes unlocked objects.</li>
+<li>Move with the mouse or the arrow keys (one dot; Shift = eight dots). An anchor ties an object to another object or the label.</li>
+<li>View has the grid and snapping. Edit → Align (left/right/top/bottom/centre) and Distribute (horizontally/vertically) work on several selected objects. Z-order: Bring forward, Bring to front, Send backward, Send to back.</li>
+<li>Lock position stops mouse/keyboard moving, resizing and deleting; the object can still be selected and edited. Unlock with the same check box. Locking does not affect printing.</li>
+<li>Layers and Objects show every object; use their rows and up/down buttons to change drawing order.</li>
+<li>ZPL has no group/ungroup command; use multi-selection, alignment and z-order instead.</li>
+</ul>
+</section>
+<section id="variables">
+<h1>Variables, questions and expressions</h1>
+<h1>Variables</h1>
+<ul>
+<li>A variable has a name and a sample/default value. Use it as {{name}} in text, barcode data or an image path template.</li>
+<li>With nothing selected, Variables lists one name=sample per line. Default values ... edits the defaults. Plain variables read their value from the record or the sample.</li>
+<li>Question variables prompt before printing (text, number, date, choice); date variables can use the computer or printer clock, offsets and formats; counters have a start and step and may remember the last value; computed variables have a formula.</li>
+<li>Empty values draw a hatched placeholder on the canvas only, so the object remains clickable; nothing extra is printed.</li>
+</ul>
+<h2>Expressions</h2>
+<ul>
+<li>Literals, names, the &amp; join operator and parentheses. Functions: upper, lower, trim, length, left, right, substring, padleft, padright, replace, ifempty, coalesce, concat, join, repeat, title, number, date, fixed, money, percent, mask, lookup, allergens, allergensbold, eancheck, code39check.</li>
+<li>Examples: number(cena, 'N2', 'sl-SI'), fixed(cena, 2), mask(koda, '**-**'), lookup('b','a=Alpha;b=Beta') = Beta.</li>
+<li>Expressions cannot read files, run code or loop. Errors give a position and an explanation. 27 built-in functions.</li>
+</ul>
+</section>
+<section id="data">
+<h1>Data merge (CSV, XLSX, database)</h1>
+<h1>Data merge</h1>
+<p class="step">1. Printer → Data merge... (or Open data file...).</p>
+<p class="step">2. Choose a CSV, Excel (.xlsx) or a database connection. For CSV choose the delimiter and whether the first row has column names.</p>
+<p class="step">3. Each row becomes a label. The preview shows the chosen record and the total.</p>
+<h2>Mapping and records</h2>
+<ul>
+<li>Map columns to variables (Mapping tab). A column with the same name as a variable binds automatically. Missing values fall back to the sample and produce a warning.</li>
+<li>Tick records in the records tab; use the filter to find values. Copies and jobs sets copies per record or a fixed count.</li>
+<li>Problems are listed per record; choose whether a bad record is skipped or stops the batch.</li>
+<li>The data itself is not saved in .rotula, only the file path and mapping. Keep the file at the same path on other computers.</li>
+<li>For a one-off value use a Question (prompt) variable instead of a data file.</li>
+</ul>
+</section>
+<section id="zpl">
+<h1>ZPL: import, export, templates and patches</h1>
+<h1>ZPL</h1>
+<ul>
+<li>File → Import ZPL... loads a .zpl file. Everything Rotula understands becomes objects; unknown commands are kept as raw ZPL and written back.</li>
+<li>Show ZPL shows the commands generated from the design. Editing them is for advanced users.</li>
+<li>File → Export → ZPL writes the file. A label opened from .zpl and not edited is saved back byte for byte (comments and spacing included).</li>
+<li>When editing an existing label, changing an element replaces only that element's ZPL block; other ZPL is untouched. Adding a new element writes the whole label.</li>
+<li>View → Keep {{variables}} in ZPL files keeps {{name}} in the export as a placeholder. Defaults may be written as {{name=value}}.</li>
+<li>Imports with templates keep the original ZPL source in the .rotula file and use it only when its fingerprint still matches the current design.</li>
+<li>ZPL has no group/ungroup and no curved-text command; Rotula does not produce them.</li>
+</ul>
+</section>
+<section id="printing">
+<h1>Printing, print preview and export</h1>
+<h1>Printing and preview</h1>
+<ul>
+<li>Printer → Print... (Ctrl+P). Pick the printer, quantity and print options; confirm to print.</li>
+<li>A data-merge label offers selected records, copies per record and a preview before printing.</li>
+<li>Print preview simulates the printed label. If it differs from the canvas check Windows fonts, image dithering and problem warnings.</li>
+<li>File → Export → PNG image, JPEG image or PDF document. PDF uses vector shapes where possible; Windows text and images are embedded as bitmaps.</li>
+<li>Label sheets (PDF) place many labels on a page; Sheet Layout sets columns, rows, margins and guides.</li>
+<li>Printer → Open print station... prepares repeated printing without editing. PIN and other settings are in the same menu.</li>
+<li>Warnings in the problems list explain what to fix. Press F1 again for the topic of the selected object.</li>
+</ul>
+</section>
+<section id="label-setup">
+<h1>Label properties and units</h1>
+<h1>Label properties</h1>
+<ul>
+<li>Click empty space on the canvas; the property panel then shows the label properties. Or Label → Label properties.</li>
+<li>Width and height are a number plus a unit (mm, inches, dots). DPI is the printer resolution (203, 300, 600 ...) and decides how many dots that is.</li>
+<li>Margins move content inside the label. All geometry is in dots at the chosen DPI.</li>
+<li>Default font is inherited by texts without their own. The default rotation applies to objects with no own rotation.</li>
+<li>Encoding: UTF-8 (^CI28), CP850 or CP1252. UTF-8 allows accented characters. Media type and tracking go into the ZPL header.</li>
+<li>Print: Quantity, PauseEvery and Replicates. They are used when printing and can be changed in the Print dialog for one job.</li>
+<li>Locking is per object, not per label. Label settings are saved in .rotula and only what belongs to the header is sent as ZPL.</li>
+</ul>
+</section>
+<section id="keyboard">
+<h1>Keyboard shortcuts</h1>
+<h1>Keyboard</h1>
+<ul>
+<li>F1 — help for the current part of the program</li>
+<li>Ctrl+Z / Ctrl+Y — Undo / Redo</li>
+<li>Ctrl+C / Ctrl+X / Ctrl+V — Copy / Cut / Paste</li>
+<li>Ctrl+D — Duplicate</li>
+<li>Ctrl+A — Select all</li>
+<li>Delete — Delete selected (not locked) objects</li>
+<li>Arrow keys — move one dot; Shift+arrows — move eight dots</li>
+<li>Ctrl+P — Print...</li>
+<li>Ctrl+M — Data merge...</li>
+<li>Ctrl+S — Save; Ctrl+Shift+S — Save as</li>
+<li>Ctrl+N — New label; Ctrl+O — Open</li>
+<li>Ctrl+plus / Ctrl+minus — zoom; Fit label in window — whole label</li>
+</ul>
+<h2>Mouse</h2>
+<ul>
+<li>Shift+click — add/remove from selection</li>
+<li>Drag on empty space — rectangular selection</li>
+<li>Drag handles — resize; drag an object — move</li>
+<li>A locked object cannot be moved or deleted; unlock it in the properties.</li>
+</ul>
+</section>
+<footer>Source: the built-in help of Rotula (F1). The same text is available offline in the app.</footer>
+</main>
+</div>
+<script src="../app.js"></script>
+</body>
+</html>

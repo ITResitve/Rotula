@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kako uporabim spremenljivo sliko z nadomestno sliko – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../en/kb/spremenljiva-slika.html">English</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Nazaj na Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Prvi koraki</span><a href="prva-etiketa.html">Kako naredim prvo etiketo z besedilom in črtno kodo</a></div><div class="kb-nav__group"><span>Črtne kode, QR in GS1</span><a href="ean13-se-skenira.html">Kako natisnem EAN-13, ki se pravilno skenira</a></div><div class="kb-nav__group"><span>Podatki in spremenljivke</span><a href="excel-vec-etiket.html">Kako uvozim Excel ali CSV in natisnem več etiket</a><a href="spremenljivke-in-stevci.html">Kako uporabim spremenljivke, števce in vprašanja ob tiskanju</a></div><div class="kb-nav__group"><span>Besedilo, slike in videz</span><a href="pisave-sumniki.html">Kako uporabim pisave Windows, šumnike in bogato besedilo</a><a href="spremenljiva-slika.html" class="active" aria-current="page">Kako uporabim spremenljivo sliko z nadomestno sliko</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">Kako uvozim obstoječi ZPL in ga izvozim nazaj</a></div><div class="kb-nav__group"><span>Tiskanje in odpravljanje težav</span><a href="velikost-dpi.html">Kako nastavim velikost etikete, DPI in robove</a><a href="koda-ne-deluje.html">Kaj storim, ko se koda ne izriše ali je bralnik ne prebere</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Besedilo, slike in videz</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Besedilo, slike in videz · How-To</p>
+    <h1>Kako uporabim spremenljivo sliko z nadomestno sliko</h1>
+    <p class="lead">Vsaka etiketa prikaže svojo sliko, če datoteke ni, pa varno nadomestilo.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>Vsaka etiketa mora prikazati drugo sliko izdelka, če datoteke ni, pa naj se ne prikaže prazen prostor.</p></section>
+    <section class="kb-block kb-solution"><h2>Rešitev</h2><p>V pot slike vpišite spremenljivko in določite statično nadomestno sliko. Rotula izbere datoteko za vsak zapis posebej.</p><ol class="kb-steps"><li><strong>Dodajte sliko</strong><p>Kliknite orodje Slika in izberite sliko, ki bo nadomestna, če datoteka za posamezen zapis ne obstaja.</p></li><li><strong>Vnesite pot s spremenljivko</strong><p>V polje Datoteka slike vpišite na primer <code>C:\slike\{{sku}}.png</code>. Ime datoteke se za vsak zapis izračuna iz vrednosti <code>sku</code>.</p></li><li><strong>Nastavite velikost in pretvorbo</strong><p>Določite ciljno velikost ter dithering, threshold ali invert. Točke se preračunajo za DPI tiskalnika.</p></li><li><strong>Preskusite manjkajočo datoteko</strong><p>Izklopite ali preimenujte eno sliko in preverite, da se prikaže nadomestna slika, ne prazno polje.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Preverite še</h2><ul><li>Pot je na voljo za vse zapise (na primer skupna mapa).</li><li>Spremenljivka je izpolnjena iz tabele ali vprašanja.</li><li>Nadomestna slika je nastavljena.</li><li>Slike niso prevelike; pretvorba je hitrejša pri manjših slikah.</li></ul></section>
+    <section class="kb-related"><h2>Sorodni članki</h2><div class="kb-related-grid"><a class="kb-related-card" href="excel-vec-etiket.html"><strong>Kako uvozim Excel ali CSV in natisnem več etiket</strong><span>Vsaka izbrana vrstica tabele postane ena etiketa.</span></a><a class="kb-related-card" href="spremenljivke-in-stevci.html"><strong>Kako uporabim spremenljivke, števce in vprašanja ob tiskanju</strong><span>Ista etiketa, a drug izdelek, cena ali zaporedna številka za vsak izpis.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#images">Podrobna referenca v priročniku →</a></p>
+  </article>
+  <footer><a href="../index.html">Nazaj na Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

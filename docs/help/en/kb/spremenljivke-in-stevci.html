@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I use variables, counters and print-time prompts? – Rotula Knowledge Base</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-page="kb-article">
+<header class="top">
+  <a class="brand" href="../index.html">Rotula <span>Knowledge Base</span></a>
+  <a class="lang" href="../../sl/kb/spremenljivke-in-stevci.html">Slovensko</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Knowledge Base">
+  <a class="kb-side-back" href="../index.html">← Back to Knowledge Base</a>
+  <div class="kb-nav"><div class="kb-nav__group"><span>Getting started</span><a href="prva-etiketa.html">How do I create my first label with text and a barcode?</a></div><div class="kb-nav__group"><span>Barcodes, QR and GS1</span><a href="ean13-se-skenira.html">How do I print an EAN-13 that scans correctly?</a></div><div class="kb-nav__group"><span>Data and variables</span><a href="excel-vec-etiket.html">How do I import Excel or CSV and print several labels?</a><a href="spremenljivke-in-stevci.html" class="active" aria-current="page">How do I use variables, counters and print-time prompts?</a></div><div class="kb-nav__group"><span>Text, images and appearance</span><a href="pisave-sumniki.html">How do I use Windows fonts, accented characters and rich text?</a><a href="spremenljiva-slika.html">How do I use a variable image with a fallback image?</a></div><div class="kb-nav__group"><span>ZPL</span><a href="zpl-uvoz.html">How do I import an existing ZPL file and export it again?</a></div><div class="kb-nav__group"><span>Printing and troubleshooting</span><a href="velikost-dpi.html">How do I set the label size, DPI and margins?</a><a href="koda-ne-deluje.html">What should I do when a barcode is missing or will not scan?</a></div></div>
+</nav>
+<main id="content">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Knowledge Base</a><span>/</span><span>Data and variables</span></nav>
+  <article class="kb-entry">
+    <p class="eyebrow">Data and variables · How-To</p>
+    <h1>How do I use variables, counters and print-time prompts?</h1>
+    <p class="lead">The same label can show a different product, price or sequence number on every print.</p>
+    <section class="kb-block kb-problem"><h2>Problem</h2><p>The same label must show a different product, price or serial number each time it is printed.</p></section>
+    <section class="kb-block kb-solution"><h2>Solution</h2><p>A variable has a name and a sample value. Put <code>{{name}}</code> in text or a barcode; the value comes from a table, an expression or a prompt at print time.</p><ol class="kb-steps"><li><strong>Create a variable</strong><p>With no object selected, enter lines such as <code>sku=ABC-001</code> and <code>price=0.00</code> under Variables in the properties panel. You can also edit variables in Default values.</p></li><li><strong>Insert it into an object</strong><p>Type <code>{{sku}}</code> in text or in a barcode Data field. At print time the current value is used; otherwise the sample value is shown.</p></li><li><strong>Choose the variable type</strong><p>In the default-value settings choose Date, Counter, Question or Expression. A counter has a start and step; a question opens in the Before printing dialog.</p></li><li><strong>Use functions for calculations</strong><p>For example, <code>fixed(price, 2)</code> prints a price with two decimals, while <code>eancheck(code)</code> calculates a check digit. Expressions cannot read files or execute system commands.</p></li></ol></section>
+    <section class="kb-block kb-checks"><h2>Check these too</h2><ul><li>The name inside <code>{{...}}</code> exactly matches the variable name.</li><li>A missing value has a sensible sample or fallback.</li><li>Dates and counters start where you expect and prompts have a default.</li><li>You have printed a test copy for every variable type.</li></ul></section>
+    <section class="kb-related"><h2>Related articles</h2><div class="kb-related-grid"><a class="kb-related-card" href="excel-vec-etiket.html"><strong>How do I import Excel or CSV and print several labels?</strong><span>Each selected table row becomes one label.</span></a><a class="kb-related-card" href="pisave-sumniki.html"><strong>How do I use Windows fonts, accented characters and rich text?</strong><span>The right encoding, fonts and styles for readable label text.</span></a></div></section>
+    <p class="kb-manual-link"><a href="../manual.html#variables">Detailed reference in the manual →</a></p>
+  </article>
+  <footer><a href="../index.html">Back to Knowledge Base</a></footer>
+</main>
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -16,3 +16,27 @@
     sections.forEach(s=>obs.observe(s));
   }
 })();
+// Search on the Knowledge Base hub and compatibility with old manual anchors.
+(function(){
+  const input=document.getElementById('search');
+  const cards=[...document.querySelectorAll('.kb-card')];
+  if(input && cards.length){
+    const cats=[...document.querySelectorAll('.kb-category')];
+    const none=document.getElementById('kb-no-results');
+    function filterKb(){
+      const q=input.value.trim().toLowerCase();
+      let shown=0;
+      cards.forEach(card=>{
+        const hit=!q || card.textContent.toLowerCase().includes(q);
+        card.hidden=!hit;
+        if(hit) shown++;
+      });
+      cats.forEach(cat=>{cat.hidden=![...cat.querySelectorAll('.kb-card')].some(c=>!c.hidden);});
+      if(none) none.hidden=shown!==0;
+    }
+    input.addEventListener('input',filterKb);
+  }
+  if(document.body.dataset.page==='kb-hub' && location.hash && /^#[A-Za-z0-9_-]+$/.test(location.hash) && !document.querySelector(location.hash)){
+    location.replace('manual.html'+location.hash);
+  }
+})();
